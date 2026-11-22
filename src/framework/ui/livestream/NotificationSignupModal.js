@@ -27,7 +27,7 @@ export default function NotificationSignupModal({smsCampaignId, livestreamId}) {
   }
 
   return <>
-    <div className={'mt-3'}>
+    <div className={'mt-2'}>
       {submitted ?
         <>
         {campaign.CampaignConfirmation}
