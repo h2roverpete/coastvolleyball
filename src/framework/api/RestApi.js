@@ -949,6 +949,54 @@ export default function RestApi(props) {
     });
   }, []);
 
+  const listLivestreamMedia = useCallback(async (livestreamId) => {
+    return await adminApiCall(() => {
+      return async () => {
+        const response = await axios.get(`${host}/api/v1/livestreams/${livestreamId}/media`);
+        return response.data;
+      }
+    });
+  }, []);
+
+  const deleteLivestreamMedia = useCallback(async (livestreamId, bucketName, prefix) => {
+    return await adminApiCall(() => {
+      return async () => {
+        const formData = new FormData();
+        formData.append('bucketName', bucketName);
+        formData.append('prefix', prefix);
+        const queryParams = new URLSearchParams(formData).toString();
+        const response = await axios.delete(`${host}/api/v1/livestreams/${livestreamId}/media/?${queryParams}`);
+        return response.data;
+      }
+    });
+  }, []);
+
+  const getLivestreamRecordings = useCallback(async (livestreamId) => {
+    return await adminApiCall(() => {
+      return async () => {
+        const response = await axios.get(`${host}/api/v1/livestreams/${livestreamId}/recordings`);
+        return response.data;
+      }
+    });
+  }, []);
+
+  const insertOrUpdateLivestreamRecording = useCallback(async (livestreamId, data) => {
+    return await adminApiCall(() => {
+      return async () => {
+        const response = await axios.post(`${host}/api/v1/livestreams/${livestreamId}/recordings`, data);
+        return response.data;
+      }
+    });
+  }, []);
+
+  const deleteLivestreamRecording = useCallback(async (livestreamId, recordingId) => {
+    return await adminApiCall(() => {
+      return async () => {
+        const response = await axios.delete(`${host}/api/v1/livestreams/${livestreamId}/recordings/${recordingId}`);
+        return response.data;
+      }
+    });
+  }, []);
 
   /**
    * @callback RestApiCall
@@ -1117,6 +1165,11 @@ export default function RestApi(props) {
         deleteLivestream: deleteLivestream,
         getStreamInfo: getStreamInfo,
         getConfigurationXml: getConfigurationXml,
+        listLivestreamMedia: listLivestreamMedia,
+        deleteLivestreamMedia: deleteLivestreamMedia,
+        getLivestreamRecordings: getLivestreamRecordings,
+        insertOrUpdateLivestreamRecording: insertOrUpdateLivestreamRecording,
+        deleteLivestreamRecording: deleteLivestreamRecording,
       }
     }}>
       {props.children}

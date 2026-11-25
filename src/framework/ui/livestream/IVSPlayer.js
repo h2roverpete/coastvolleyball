@@ -2,16 +2,18 @@ import React, {useEffect, useRef, useState} from 'react';
 import {useRestApi} from "../../api/RestApi";
 import './IVSPlayer.css';
 import {useSiteContext} from "../content/Site";
-import {create, isPlayerSupported, MediaPlayer} from 'amazon-ivs-player';
+import {create, isPlayerSupported, MediaPlayer, PlayerEventType} from 'amazon-ivs-player';
+import {isValidUrl} from "../../util/Validators";
 
 /**
  * Display a live stream player in the browser.
  *
  * @param {LivestreamData} data
+ * @param {String} url
  * @returns {Element}
  * @constructor
  */
-export default function IVSPlayer({data}) {
+export default function IVSPlayer({data, url}) {
 
   const {Livestreams} = useRestApi();
   const {showErrorAlert} = useSiteContext();
@@ -20,6 +22,30 @@ export default function IVSPlayer({data}) {
 
   const playerRef = useRef(/** @type MediaPlayer */null);
   const videoRef = useRef(/** @type HTMLVideoElement */ null);
+
+  useEffect(() => {
+    return () => {
+      deletePlayer();
+    }
+  }, []);
+
+  useEffect(() => {
+    if (playerRef.current && !data && !url) {
+      deletePlayer();
+    }
+  }, [playerRef, data, url])
+
+  function deletePlayer() {
+    if (playerRef.current) {
+      playerRef.current.pause();
+      if (videoRef.current) {
+        videoRef.current.removeAttribute('src');
+        videoRef.current.load();
+      }
+      playerRef.current.delete();
+      playerRef.current = null;
+    }
+  }
 
   useEffect(() => {
     const getStreamInfo = () => {
@@ -48,23 +74,36 @@ export default function IVSPlayer({data}) {
       playerRef.current.load(data.IVSPlaybackURL);
       playerRef.current.play();
     }
-  }, [streamInfo, data])
+  }, [streamInfo, data, playerRef, isPlayerSupported]);
+
+  useEffect(() => {
+    if (url && isValidUrl(url) && videoRef.current) {
+      if (!playerRef.current) {
+        playerRef.current = create({
+          wasmWorker: '/ivs/amazon-ivs-wasmworker.min.js',
+          wasmBinary: '/ivs/amazon-ivs-wasmworker.min.wasm',
+        });
+        playerRef.current.attachHTMLVideoElement(videoRef.current);
+      }
+      playerRef.current.load(url);
+      playerRef.current.setMuted(true);
+      playerRef.current.play();
+    }
+  }, [url, isValidUrl, videoRef]);
 
   return <>
-    {data && <>
-      <div className={'IVSPlayer'}>
-        {streamInfo ?
-          <video
-            className={'IVSVideo'}
-            ref={videoRef}
-            controls={true}
-          />
-          :
-          <div className={'IVSPlayerMessage'}>
-            {data.LivestreamName} is not currently streaming. Please wait for the livestream to start.
-          </div>
-        }
-      </div>
-    </>}
+    <div className={'IVSPlayer'}>
+      {(url !== null && isValidUrl(url)) || streamInfo !== null ?
+        <video
+          className={'IVSVideo'}
+          ref={videoRef}
+          controls={true}
+        />
+        :
+        <div className={'IVSPlayerMessage'}>
+          {data?.LivestreamName} is not currently streaming. Please wait for the livestream to start.
+        </div>
+      }
+    </div>
   </>;
 };

@@ -15,6 +15,8 @@ import {useFormData} from "./FormEditor";
  * @param isDataValid{function(T):boolean}    Callback to check if form data is valid.
  * @param extraButtons {JSX.Element}          Extra buttons to add to UI.
  * @param [size] {'sm'|'lg'|null}             Button size.
+ * @param [addAction] {String}                Action verb to use instead of "Add"
+ * @param [updateAction] {String}             Action verb to use instead of "Update"
  *
  * @returns {JSX.Element} Returns a Bootstrap <Row> containing the button UI.
  * @constructor
@@ -30,7 +32,9 @@ export default function CrudButtons(
     deleting,
     isDataValid,
     extraButtons,
-    size
+    size,
+    addAction = 'Add',
+    updateAction = 'Update'
   }
 ) {
 
@@ -50,7 +54,7 @@ export default function CrudButtons(
             <div style={{
               gridArea: '1/1',
               visibility: !updating ? 'visible' : 'hidden'
-            }}>{formData?.edits[keyName] ? `Update ` : `Add `} {type}</div>
+            }}>{formData?.edits[keyName] ? `${updateAction} ` : `${addAction} `} {type}</div>
             <Spinner size="sm" style={{gridArea: '1/1', visibility: updating ? 'visible' : 'hidden'}}/>
           </div>
         </Button>
@@ -72,7 +76,7 @@ export default function CrudButtons(
           size={size}
           variant="danger"
           onClick={() => onDelete(formData.edits)}
-          disabled={deleting||updating}
+          disabled={deleting || updating}
         >
           <div style={{display: 'grid', placeItems: 'center'}}>
             <div style={{
@@ -89,7 +93,7 @@ export default function CrudButtons(
           size={size}
           variant="secondary"
           onClick={onCancel}
-          disabled={deleting||updating}
+          disabled={deleting || updating}
         >
           Cancel
         </Button>

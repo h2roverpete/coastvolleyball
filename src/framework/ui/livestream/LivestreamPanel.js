@@ -19,6 +19,8 @@ import FormEditor from "../editor/FormEditor";
 import LivestreamSmsFields from "./LivestreamSmsFields";
 
 const IVSBroadcaster = lazy(() => import("./IVSBroadcaster"));
+const LivestreamRecordingList = lazy(() => import("./LivestreamRecordingList"));
+const LivestreamMediaList = lazy(() => import("./LivestreamMediaList"));
 
 export default function LivestreamPanel({data, livestreamId, menuItems}) {
 
@@ -29,6 +31,7 @@ export default function LivestreamPanel({data, livestreamId, menuItems}) {
   const [copyIngestUrlTooltip, setCopyIngestUrlTooltip] = useState('Copy URL to clipboard.');
   const [copyKeyTooltip, setCopyKeyTooltip] = useState('Copy key to clipboard.');
   const [livestreamData, setLivestreamData] = useState(data);
+  const [replayUrl, setReplayUrl] = useState(null);
 
   const canBroadcast = hasPermission(Resource.LIVESTREAM, Permission.BROADCAST);
   const canAdmin = hasPermission(Resource.LIVESTREAM, Permission.ADMIN);
@@ -60,12 +63,17 @@ export default function LivestreamPanel({data, livestreamId, menuItems}) {
     })
   }
 
+  function handleReplay(recordingData) {
+    setReplayUrl(recordingData.MediaURL);
+  }
+
   return <>
-    {livestreamData && <>
+    {livestreamData && <Suspense>
       {canBroadcast ? <div className={'d-flex w-100 flex-column'}>
         <Tabs defaultActiveKey={'view'}>
           <Tab title={'View'} eventKey={'view'} className={'p-2 border border-top-0'}>
-            <IVSPlayer data={livestreamData}/>
+            <IVSPlayer data={livestreamData} url={replayUrl}/>
+            <LivestreamRecordingList livestreamId={livestreamData?.LivestreamID} onView={handleReplay}/>
             {livestreamData.SMSCampaignID > 0 && <>
               <NotificationSignupModal
                 smsCampaignId={livestreamData.SMSCampaignID}
@@ -75,6 +83,9 @@ export default function LivestreamPanel({data, livestreamId, menuItems}) {
           </Tab>
           <Tab title={'Broadcast'} eventKey={'broadcast'} className={'p-2 border border-top-0'}>
             <Suspense><IVSBroadcaster data={livestreamData}/></Suspense>
+          </Tab>
+          <Tab title={'Recordings'} eventKey={'recordings'} className={'p-2 border border-top-0'}>
+            <Suspense><LivestreamMediaList livestreamData={livestreamData}/></Suspense>
           </Tab>
         </Tabs>
         <EditorPanel hideButtons={!canEdit} menuItems={menuItems}>
@@ -171,17 +182,18 @@ export default function LivestreamPanel({data, livestreamId, menuItems}) {
             }
           </Accordion>
         </EditorPanel>
-      </div> : <>
-        <IVSPlayer data={livestreamData}/>
+      </div> : <Suspense>
+        <IVSPlayer data={livestreamData} url={replayUrl}/>
+        <LivestreamRecordingList livestreamId={livestreamData?.LivestreamID} onView={handleReplay}/>
         {livestreamData.SMSCampaignID > 0 && <>
           <NotificationSignupModal
             smsCampaignId={livestreamData.SMSCampaignID}
             livestreamId={livestreamData.LivestreamID}
           />
         </>}
-      </>
+      </Suspense>
       }
-    </>}
+    </Suspense>}
   </>
     ;
 }
