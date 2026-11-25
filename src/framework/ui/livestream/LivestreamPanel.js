@@ -7,7 +7,7 @@ import {
   Button, Tabs, Tab, Accordion,
 } from "react-bootstrap";
 import {BsCopy} from "react-icons/bs";
-import {useEffect, useState} from "react";
+import {lazy, Suspense, useEffect, useState} from "react";
 import IVSPlayer from "./IVSPlayer";
 import EditorPanel from "../editor/EditorPanel";
 import {useRestApi} from "../../api/RestApi";
@@ -17,7 +17,8 @@ import {Resource, Permission} from "../../auth/Permissions";
 import NotificationSignupModal from "./NotificationSignupModal";
 import FormEditor from "../editor/FormEditor";
 import LivestreamSmsFields from "./LivestreamSmsFields";
-import IVSBroadcaster from "./IVSBroadcaster";
+
+const IVSBroadcaster = lazy(() => import("./IVSBroadcaster"));
 
 export default function LivestreamPanel({data, livestreamId, menuItems}) {
 
@@ -73,7 +74,7 @@ export default function LivestreamPanel({data, livestreamId, menuItems}) {
             </>}
           </Tab>
           <Tab title={'Broadcast'} eventKey={'broadcast'} className={'p-2 border border-top-0'}>
-            <IVSBroadcaster data={livestreamData}/>
+            <Suspense><IVSBroadcaster data={livestreamData}/></Suspense>
           </Tab>
         </Tabs>
         <EditorPanel hideButtons={!canEdit} menuItems={menuItems}>
