@@ -143,9 +143,9 @@ export default function IVSBroadcaster({data}) {
       if (videoDeviceId?.length) {
         params.video = {
           deviceId: videoDeviceId,
-          width: {min: 1280, ideal: streamConfig.maxResolution.width},
-          height: {min: 720, ideal: streamConfig.maxResolution.height},
-          frameRate: {min: 30, ideal: streamConfig.maxFramerate},
+          width: {ideal: streamConfig.maxResolution.width},
+          height: {ideal: streamConfig.maxResolution.height},
+          frameRate: {ideal: streamConfig.maxFramerate},
           aspectRatio: {ideal: streamConfig.maxResolution.width / streamConfig.maxResolution.height},
         };
       }
@@ -177,9 +177,11 @@ export default function IVSBroadcaster({data}) {
 
   async function disconnect() {
     await stopBroadcast();
-    stopMediaStream();
     if (clientRef.current) {
       clientRef.current.detachPreview();
+    }
+    stopMediaStream();
+    if (clientRef.current) {
       clientRef.current.delete();
       clientRef.current = null;
     }

@@ -1,6 +1,6 @@
 import {useCallback, useEffect, useMemo, useState} from "react";
 import {useRestApi} from "framework/api/RestApi";
-import {BsPencil, BsSortDown, BsSortUp} from "react-icons/bs";
+import {BsPencil, BsPlay, BsPlayFill, BsSortDown, BsSortUp} from "react-icons/bs";
 import {Button, CloseButton, Col, OverlayTrigger, Row, Table, Tooltip} from "react-bootstrap";
 import FormEditor from "framework/ui/editor/FormEditor";
 import {useAuth} from "framework/auth/AuthProvider";
@@ -12,7 +12,7 @@ import LivestreamPanel from "./LivestreamPanel";
 import LivestreamModal from "./LivestreamModal";
 import {usePageContext} from "../content/Page";
 
-export default function LivestreamRecordingList({livestreamId, onView}) {
+export default function LivestreamRecordingList({livestreamId, onView, onListLoaded}) {
 
   // imports
   const {Livestreams} = useRestApi();
@@ -22,6 +22,7 @@ export default function LivestreamRecordingList({livestreamId, onView}) {
   const [listItems, setListItems] = useState(/** @type {[LivestreamRecordingData]} */ null);
   const [sortKey, setSortKey] = useState('RecordedAt');
   const [sortAscending, setSortAscending] = useState(false);
+  const [view, setView] = useState(null);
 
   const sortFunction = useCallback((a, b) => {
     switch (typeof a[sortKey]) {
@@ -39,17 +40,18 @@ export default function LivestreamRecordingList({livestreamId, onView}) {
       Livestreams.getLivestreamRecordings(livestreamId).then(result => {
         result.sort(sortFunction);
         setListItems(result);
+        onListLoaded?.(result);
       }).catch(e => {
         showErrorAlert(`Error getting recordings.`, e);
       })
     }
-  }, [Livestreams, livestreamId, listItems, setListItems, sortFunction, showErrorAlert]);
+  }, [Livestreams, livestreamId, listItems, setListItems, sortFunction, showErrorAlert, onListLoaded]);
 
   useEffect(() => {
     if (listItems) {
       setListItems(prevValue => [...prevValue.sort(sortFunction)]);
     }
-  }, [setListItems, sortKey, sortAscending, sortFunction]);
+  }, [setListItems, sortKey, sortAscending, sortFunction, onListLoaded]);
 
   function onSortBy(key) {
     if (sortKey !== key) {
@@ -60,6 +62,11 @@ export default function LivestreamRecordingList({livestreamId, onView}) {
       console.debug(`Sort ascending ${!sortAscending}`);
       setSortAscending(!sortAscending);
     }
+  }
+
+  function handleView(item) {
+    setView(item);
+    onView?.(item)
   }
 
   const dateTimeFormatter = new Intl.DateTimeFormat(undefined, {
@@ -84,7 +91,7 @@ export default function LivestreamRecordingList({livestreamId, onView}) {
       <thead style={{position: 'sticky', top: 0,}}>
       <tr>
         <th
-          className={'text-nowrap'}
+          className={'text-nowrap ps-4'}
           onClick={() => onSortBy('RecordingTitle')}
           role={'button'}
         >
@@ -120,10 +127,17 @@ export default function LivestreamRecordingList({livestreamId, onView}) {
         <tr
           role={"button"}
           key={item.LivestreamRecordingID}
-          onClick={() => onView?.(item)}
-          className={'EditableRow'}
+          onClick={() => handleView(item)}
+          className={`EditableRow position-relative${item.LivestreamRecordingID === view?.LivestreamRecordingID ? ' table-primary' : ''}`}
         >
-          <td>
+          <td className="ps-4">
+            {item.LivestreamRecordingID === view?.LivestreamRecordingID &&
+              <BsPlay
+                size={24}
+                className={'position-absolute top-50 start-0'}
+                style={{translate: '0 -50%'}}
+              />
+            }
             {item.RecordingTitle}
           </td>
           <td>

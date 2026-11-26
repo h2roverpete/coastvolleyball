@@ -1,6 +1,6 @@
 import React, {useCallback, useEffect, useMemo, useState} from "react";
 import {useRestApi} from "framework/api/RestApi";
-import {BsPencil, BsSortDown, BsSortUp, BsXLg} from "react-icons/bs";
+import {BsPencil, BsSortDown, BsSortUp, BsTrash3, BsXLg} from "react-icons/bs";
 import {
   Button,
   Modal,
@@ -94,7 +94,7 @@ export default function LivestreamMediaList({livestreamId, livestreamData, pageI
       Livestreams.listLivestreamMedia(livestream.LivestreamID).then(result => {
         result = result.map(media => {
           // merge media and recording data
-          return {...media, ...matchRecording(media)};
+          return {...media, ...matchRecording(media, recordings)};
         });
         result = result.sort(sortFunction);
         setListItems(result);
@@ -105,7 +105,7 @@ export default function LivestreamMediaList({livestreamId, livestreamData, pageI
         }
       );
     }
-  }, [Livestreams, livestream, listItems, setListItems, canView, showErrorAlert]);
+  }, [Livestreams, recordings, livestream, listItems, setListItems, canView, showErrorAlert]);
 
   useEffect(() => {
     if (!recordings && livestream) {
@@ -120,7 +120,7 @@ export default function LivestreamMediaList({livestreamId, livestreamData, pageI
         }
       }).catch(err => showErrorAlert(`Error retrieving livestream recordings.`, err));
     }
-  }, [recordings, livestream, Livestreams, showErrorAlert, setRecordings, setListItems]);
+  }, [recordings, listItems, livestream, Livestreams, showErrorAlert, setRecordings, setListItems]);
 
   useEffect(() => {
     if (listItems) {
@@ -222,21 +222,11 @@ export default function LivestreamMediaList({livestreamId, livestreamData, pageI
             <thead style={{position: 'sticky', top: 0,}}>
             <tr>
               <th
-                className={'text-nowrap'}
-                onClick={() => onSortBy('recordingId')}
-                role={'button'}
-              >
-                ID
-                {sortKey === 'recordingId' && (<span className={'ms-2'}>
-            {sortAscending ? <BsSortDown/> : <BsSortUp/>}
-          </span>)}
-              </th>
-              <th
-                className={'text-nowrap'}
+                className={'text-nowrap ps-4'}
                 onClick={() => onSortBy('recordedAt')}
                 role={'button'}
               >
-                Recorded
+                Streamed
                 {sortKey === 'recordedAt' && (<span className={'ms-2'}>
             {sortAscending ? <BsSortDown/> : <BsSortUp/>}
           </span>)}
@@ -256,7 +246,7 @@ export default function LivestreamMediaList({livestreamId, livestreamData, pageI
                 onClick={() => onSortBy('RecordingTitle')}
                 role={'button'}
               >
-                Published Title
+                Description
                 {sortKey === 'RecordingTitle' && (<span className={'ms-2'}>
             {sortAscending ? <BsSortDown/> : <BsSortUp/>}
           </span>)}
@@ -271,33 +261,15 @@ export default function LivestreamMediaList({livestreamId, livestreamData, pageI
                 onClick={() => setView(item)}
                 className={'EditableRow'}
               >
-                <td className={'position-relative'}>
-                  {canEdit &&
-                    <OverlayTrigger
-                      delay={{show: 1000, hide: 500}}
-                      overlay={<Tooltip>Delete Media</Tooltip>}
-                    >
-                      <BsXLg
-                        className={'EditPencil me-2 position-absolute'}
-                        style={{top: '50%', left: '5px', translate: '0 -50%'}}
-                        onClick={(e) => {
-                          setDeleteMedia(item);
-                          e.stopPropagation();
-                        }}
-                      />
-                    </OverlayTrigger>
-                  }
-                  &nbsp;&nbsp;&nbsp;&nbsp;{item.recordingId}
-                </td>
-                <td className={'d-flex align-items-center position-relative'}>
+                <td className={'d-flex align-items-center position-relative ps-4'}>
                   {canEdit &&
                     <OverlayTrigger
                       delay={{show: 1000, hide: 500}}
                       overlay={<Tooltip>Edit Recording</Tooltip>}
                     >
                       <BsPencil
-                        className={'EditPencil me-2 position-absolute'}
-                        style={{left: '-20px'}}
+                        className={'EditPencil position-absolute'}
+                        style={{top: '50%', left: '5px', translate: '0 -50%'}}
                         onClick={(e) => {
                           setEdit(item);
                           e.stopPropagation();
@@ -310,7 +282,22 @@ export default function LivestreamMediaList({livestreamId, livestreamData, pageI
                 <td>
                   {new Date(item.durationMs).toISOString().slice(11, 19)}
                 </td>
-                <td>
+                <td className={'d-flex align-items-center position-relative'}>
+                  {canEdit &&
+                    <OverlayTrigger
+                      delay={{show: 1000, hide: 500}}
+                      overlay={<Tooltip>Delete Media</Tooltip>}
+                    >
+                      <BsTrash3
+                        className={'EditPencil me-2 position-absolute'}
+                        style={{top: '50%', right: '5px', translate: '0 -50%'}}
+                        onClick={(e) => {
+                          setDeleteMedia(item);
+                          e.stopPropagation();
+                        }}
+                      />
+                    </OverlayTrigger>
+                  }
                   {item.RecordingTitle}
                 </td>
               </tr>

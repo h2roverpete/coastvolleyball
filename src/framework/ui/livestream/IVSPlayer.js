@@ -10,10 +10,11 @@ import {isValidUrl} from "../../util/Validators";
  *
  * @param {LivestreamData} data
  * @param {String} url
+ * @param {Boolean} replayAvailable
  * @returns {Element}
  * @constructor
  */
-export default function IVSPlayer({data, url}) {
+export default function IVSPlayer({data, url, replayAvailable}) {
 
   const {Livestreams} = useRestApi();
   const {showErrorAlert} = useSiteContext();
@@ -101,7 +102,7 @@ export default function IVSPlayer({data, url}) {
         />
         :
         <div className={'IVSPlayerMessage'}>
-          {data?.LivestreamName} is not currently streaming. Please wait for the livestream to start.
+          {data?.LivestreamName} is not currently streaming. Please wait for the livestream to start{replayAvailable && ', or select a past livestream to replay'}.
         </div>
       }
     </div>
