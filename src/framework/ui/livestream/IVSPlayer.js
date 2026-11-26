@@ -25,6 +25,7 @@ export default function IVSPlayer({data, url, replayAvailable}) {
   const videoRef = useRef(/** @type HTMLVideoElement */ null);
 
   useEffect(() => {
+    // delete player on unload
     return () => {
       deletePlayer();
     }
@@ -32,6 +33,7 @@ export default function IVSPlayer({data, url, replayAvailable}) {
 
   useEffect(() => {
     if (playerRef.current && !data && !url) {
+      // delete player if no source is specified
       deletePlayer();
     }
   }, [playerRef, data, url])
@@ -49,11 +51,14 @@ export default function IVSPlayer({data, url, replayAvailable}) {
   }
 
   useEffect(() => {
+    // update stream status every 10 seconds while not streaming
+    let intervalId;
     const getStreamInfo = () => {
       if (data) {
         Livestreams.getStreamInfo(data.LivestreamID).then((stream) => {
           if (!stream.error) {
             setStreamInfo(stream);
+            clearInterval(intervalId);
           }
         }).catch((err) => {
           showErrorAlert(`Error getting stream.`, err);
@@ -61,10 +66,14 @@ export default function IVSPlayer({data, url, replayAvailable}) {
       }
     }
     getStreamInfo();
-    const intervalId = setInterval(getStreamInfo, 10000);
+    intervalId = setInterval(getStreamInfo, 10000);
+    // return cleanup function
     return () => clearInterval(intervalId);
   }, [data, Livestreams, setStreamInfo, showErrorAlert]);
 
+  /**
+   * Handle stream ended event.
+   */
   function onStreamEnded() {
     deletePlayer()
     setStreamInfo(null);

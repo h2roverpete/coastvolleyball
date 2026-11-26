@@ -14,24 +14,44 @@ import {RTCMonitor} from "./RTCMonitor";
  */
 export default function IVSBroadcaster({data}) {
 
+  // imports
   const {showErrorAlert} = useSiteContext();
 
+  // refs
   const canvasRef = useRef(null);
   const clientRef = useRef(null);
   const mediaStreamRef = useRef(null);
   const displayRef = useRef(null);
 
+  // UI states
   const [isOn, setIsOn] = useState(false);
   const [isStreaming, setIsStreaming] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isFullscreen, setFullscreen] = useState(false);
 
-  const [videoSources, setVideoSources] = useState(/** @type [MediaDeviceInfo] */ []);
-  const [audioSources, setAudioSources] = useState(/** @type [MediaDeviceInfo] */ []);
+  // source and setting states
+  const [videoSources, setVideoSources] = useState(/** @type [MediaDeviceInfo] */ null);
+  const [audioSources, setAudioSources] = useState(/** @type [MediaDeviceInfo] */ null);
   const [currentVideoSource, setCurrentVideoSource] = useState(/** @type MediaDeviceInfo */ null);
   const [currentAudioSource, setCurrentAudioSource] = useState(/** @type MediaDeviceInfo */ null);
   const [videoSettings, setVideoSettings] = useState(null);
 
+  /**
+   * @typedef StreamConfig
+   *
+   * @property {String} name
+   * @property {Number} maxResolution.width
+   * @property {Number} maxResolution.height
+   * @property {Number} maxBitrate
+   * @property {Number} maxFramerate
+   */
+
+  /**
+   * Fixed list of stream configurations.
+   * The first item in the list is the default configuration.
+   *
+   * @type {[StreamConfig]}
+   */
   const streamConfigs = [
     {
       name: '1080p60 Landscape',
@@ -59,37 +79,14 @@ export default function IVSBroadcaster({data}) {
       maxFramerate: 30
     },
   ]
-  const [currentStreamConfig, setCurrentStreamConfig] = useState(streamConfigs[0]);
+  const [currentStreamConfig, setCurrentStreamConfig] = useState(/** @type StreamConfig */ streamConfigs[0]);
 
   // Clean up hardware and stream if the user navigates away
   useEffect(() => {
-    disconnect().then();
+    return () => disconnect();
   }, []);
 
-  useEffect(() => {
-    if (isOn) {
-      if (videoSources.length === 0) {
-        // enumerate devices (also requests camera & microphone permission)
-        getInputDevices().then(devices => {
-          if (devices.videoDevices?.length) {
-            setVideoSources(devices.videoDevices);
-          }
-          if (devices.audioDevices?.length) {
-            setAudioSources(devices.audioDevices);
-          }
-        }).catch(err => showErrorAlert(`Error getting input devices.`, err));
-      }
-      if (!clientRef.current) {
-        connect(currentStreamConfig).then(() => {
-        }).catch(err => showErrorAlert(`Error connecting to stream.`, err));
-      }
-    } else if (clientRef.current) {
-      disconnect().then().catch(err => showErrorAlert(`Error disconnecting to stream.`, err));
-    }
-  }, [isOn, videoSources, setVideoSources, setCurrentVideoSource, setAudioSources, setCurrentAudioSource])
-
   async function changeStreamConfig(newConfigName) {
-    await disconnect();
     const newConfig = streamConfigs.find(config => config.name === newConfigName);
     if (newConfig) {
       if (isOn) {
@@ -105,10 +102,25 @@ export default function IVSBroadcaster({data}) {
     }
   }
 
+  /**
+   * Initialize and connect to the streaming client.
+   *
+   * @param [streamConfig] Optionally change the specified stream configuration when connecting.
+   *
+   * @returns {Promise<>}
+   */
   async function connect(streamConfig) {
     if (!streamConfig) {
+      // default to current config
       streamConfig = currentStreamConfig;
+    } else {
+      // update current config
+      setCurrentStreamConfig(streamConfig);
     }
+
+    // make sure any existing session is disconnected
+    await disconnect();
+
     // Initialize the IVS Broadcast Client
     clientRef.current = IVSBroadcastClient.create({
       streamConfig: {
@@ -118,16 +130,23 @@ export default function IVSBroadcaster({data}) {
       },
       ingestEndpoint: data.IVSIngestEndpoint,
     });
+
+    // attach preview
     clientRef.current.attachPreview(canvasRef.current);
 
-    // set inputs
+    // populate input device lists
+    await getInputDevices();
+
+    // set client inputs
     await changeInputs(currentVideoSource?.deviceId, currentAudioSource?.deviceId, streamConfig);
   }
 
-  async function changeInputs(videoDeviceId, audioDeviceId, streamConfig) {
-    if (!streamConfig) {
-      streamConfig = currentStreamConfig;
-    }
+  /**
+   * Remove existing inputs from the streaming client. (Input stream still needs to be disposed.)
+   *
+   * @returns {Promise<void>}
+   */
+  async function removeClientInputs() {
     if (clientRef.current) {
       // remove current video/audio sources from client, ignoring errors
       try {
@@ -140,11 +159,34 @@ export default function IVSBroadcaster({data}) {
       } catch (err) {
         // ignore
       }
+    }
+  }
 
-      // stop existing stream
+  /**
+   * Change the input media devices.
+   *
+   * @param {String|null} videoDeviceId  Video device ID or null or empty string for no video.
+   * @param {String|null} audioDeviceId  Audio device ID or null or empty string for no audio.
+   *
+   * @param {StreamConfig} [streamConfig] Optionally change the stream configuration along with the inputs.
+   * @returns {Promise<void>}
+   */
+  async function changeInputs(videoDeviceId, audioDeviceId, streamConfig) {
+
+    if (!streamConfig) {
+      // use stream config from states
+      streamConfig = currentStreamConfig;
+    }
+
+    if (clientRef.current) {
+
+      // remove client inputs
+      await removeClientInputs();
+
+      // stop existing media stream and delete it
       stopMediaStream();
 
-      // get new stream
+      // create a new stream
       const params = {};
       if (videoDeviceId?.length) {
         params.video = {
@@ -180,13 +222,19 @@ export default function IVSBroadcaster({data}) {
         setVideoSettings(null);
       }
     }
-    setCurrentVideoSource(videoSources.find(source => source.deviceId === videoDeviceId));
-    setCurrentAudioSource(audioSources.find(source => source.deviceId === audioDeviceId));
+    setCurrentVideoSource(videoSources?.find(source => source.deviceId === videoDeviceId));
+    setCurrentAudioSource(audioSources?.find(source => source.deviceId === audioDeviceId));
   }
 
+  /**
+   * Disconnect and clean up the streaming client.
+   *
+   * @returns {Promise<void>}
+   */
   async function disconnect() {
     await stopBroadcast();
-    await changeInputs(null, null);
+    await removeClientInputs();
+    await stopMediaStream();
     if (clientRef.current) {
       clientRef.current.detachPreview();
       clientRef.current.delete();
@@ -203,6 +251,9 @@ export default function IVSBroadcaster({data}) {
     }
   }
 
+  /**
+   * Stop the current media stream and delete the ref to it
+   */
   function stopMediaStream() {
     if (mediaStreamRef.current) {
       // stop media stream
@@ -212,32 +263,59 @@ export default function IVSBroadcaster({data}) {
   }
 
   /**
-   * Get the list of available devices.
+   * Get the list of available input media devices and save to device state
    *
    * @returns {Promise<{videoDevices: MediaDeviceInfo[], audioDevices: MediaDeviceInfo[]}>}
    */
   async function getInputDevices() {
-    // getting user media triggers permissions
-    mediaStreamRef.current = await navigator.mediaDevices.getUserMedia(
-      {
-        video: {
-          width: {ideal: currentStreamConfig.maxResolution.width},
-          height: {ideal: currentStreamConfig.maxResolution.height},
-          frameRate: {ideal: currentStreamConfig.maxFramerate},
-          aspectRatio: {ideal: currentStreamConfig.maxResolution.width / currentStreamConfig.maxResolution.height},
-        },
-        audio: true
-      }
-    );
-    stopMediaStream();
 
-    // 2. Enumerate and filter devices
-    const devices = await navigator.mediaDevices.enumerateDevices();
-    const videoDevices = devices.filter((d) => d.kind === 'videoinput');
-    const audioDevices = devices.filter((d) => d.kind === 'audioinput');
-    return {videoDevices, audioDevices};
+    if (!videoSources || !audioSources) {
+      // requesting user media triggers permissions
+      mediaStreamRef.current = await navigator.mediaDevices.getUserMedia(
+        {
+          video: {
+            width: {ideal: currentStreamConfig.maxResolution.width},
+            height: {ideal: currentStreamConfig.maxResolution.height},
+            frameRate: {ideal: currentStreamConfig.maxFramerate},
+            aspectRatio: {ideal: currentStreamConfig.maxResolution.width / currentStreamConfig.maxResolution.height},
+          },
+          audio: true
+        }
+      );
+
+      // stop the stream right away, it's just for listing devices
+      stopMediaStream();
+
+      // get the device lists
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const videoDevices = devices.filter((d) => d.kind === 'videoinput');
+      const audioDevices = devices.filter((d) => d.kind === 'audioinput');
+
+      // set states
+      if (videoDevices?.length) {
+        setVideoSources(videoDevices);
+      } else {
+        setVideoSources([]);
+      }
+      if (audioDevices?.length) {
+        setAudioSources(audioDevices);
+      } else {
+        setAudioSources([]);
+      }
+
+      // return new device lists
+      return {videoDevices, audioDevices};
+    } else {
+      // return saved device lists
+      return {videoDevices: videoSources, audioDevices: audioSources};
+    }
   }
 
+  /**
+   * Start broadcasting the RTMP stream and manage states.
+   *
+   * @returns {Promise<void>}
+   */
   async function startBroadcast() {
     try {
       setIsLoading(true);
@@ -252,6 +330,11 @@ export default function IVSBroadcaster({data}) {
     }
   }
 
+  /**
+   * Stop broadcasting the RTMP stream (but keep the client active)
+   *
+   * @returns {Promise<void>}
+   */
   async function stopBroadcast() {
     try {
       if (clientRef.current) {
@@ -264,6 +347,11 @@ export default function IVSBroadcaster({data}) {
     }
   }
 
+  /**
+   * Request full screen mode if available, otherwise use "pseudo-fullscreen" CSS.
+   *
+   * @returns {Promise<void>}
+   */
   async function requestFullscreen() {
     if (displayRef.current.requestFullscreen) {
       await displayRef.current.requestFullscreen();
@@ -273,6 +361,11 @@ export default function IVSBroadcaster({data}) {
     }
   }
 
+  /**
+   * Exit full screen mode or cancel "pseudo-fullscreen" CSS.
+   *
+   * @returns {Promise<void>}
+   */
   async function exitFullscreen() {
     if (document.exitFullscreen) {
       await document.exitFullscreen();
@@ -282,10 +375,23 @@ export default function IVSBroadcaster({data}) {
     }
   }
 
+  /**
+   * Listen for full screen mode changes and update state.
+   */
   document.addEventListener("fullscreenchange", handleFullScreen);
 
   function handleFullScreen() {
     setFullscreen(!isFullscreen);
+  }
+
+  async function handleOnOff() {
+    if (isOn) {
+      await disconnect();
+      setIsOn(false);
+    } else {
+      await connect();
+      setIsOn(true);
+    }
   }
 
   return (
@@ -333,7 +439,7 @@ export default function IVSBroadcaster({data}) {
           id={'OnOffButton'}
           className={'text-nowrap'}
           variant={isOn ? 'danger' : 'success'}
-          onClick={() => setIsOn(!isOn)}
+          onClick={handleOnOff}
           disabled={isLoading || isStreaming}
           size={'sm'}
         >
@@ -346,13 +452,14 @@ export default function IVSBroadcaster({data}) {
           value={currentStreamConfig.name}
           disabled={isLoading || isStreaming}
         >
-          {streamConfigs.map(config => (
+          {streamConfigs?.map(config =>
             <option
               key={config.name}
               value={config.name}
             >
               {config.name}
-            </option>))}
+            </option>
+          )}
         </Form.Select>
         <Form.Select
           name={'VideoSource'}
@@ -361,13 +468,14 @@ export default function IVSBroadcaster({data}) {
           onChange={(e) => changeInputs(e.target.value, currentAudioSource?.deviceId)}
           value={currentVideoSource?.deviceId || ''}
         >
-          {videoSources.map(source => (
+          {videoSources?.map(source =>
             <option
               key={source.deviceId}
               value={source.deviceId}
             >
               {source.label}
-            </option>))}
+            </option>
+          )}
           <option value={''}>Video Off</option>
         </Form.Select>
         <Form.Select
@@ -377,13 +485,14 @@ export default function IVSBroadcaster({data}) {
           onChange={(e) => changeInputs(currentVideoSource?.deviceId, e.target.value)}
           value={currentAudioSource?.deviceId || ''}
         >
-          {audioSources.map(source => (
+          {audioSources?.map(source =>
             <option
               key={source.deviceId}
               value={source.deviceId}
             >
               {source.label}
-            </option>))}
+            </option>
+          )}
           <option value={''}>Audio Off</option>
         </Form.Select>
         {isStreaming ?
