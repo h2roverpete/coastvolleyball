@@ -4,6 +4,7 @@ import {useSiteContext} from "../content/Site";
 import {Button, Form} from "react-bootstrap";
 import {BsFullscreen, BsFullscreenExit, BsPower} from "react-icons/bs";
 import './IVSBroadcaster.css';
+import {RTCMonitor} from "./RTCMonitor";
 
 /**
  *
@@ -33,8 +34,15 @@ export default function IVSBroadcaster({data}) {
 
   const streamConfigs = [
     {
-      name: '720p30 Landscape',
-      maxResolution: {width: 1280, height: 720},
+      name: '1080p60 Landscape',
+      maxResolution: {width: 1920, height: 1080},
+      maxBitrate: 8500,
+      maxFramerate: 60
+    },
+
+    {
+      name: '1080p30 Landscape',
+      maxResolution: {width: 1920, height: 1080},
       maxBitrate: 8500,
       maxFramerate: 30
     },
@@ -45,17 +53,11 @@ export default function IVSBroadcaster({data}) {
       maxFramerate: 60
     },
     {
-      name: '1080p30 Landscape',
-      maxResolution: {width: 1920, height: 1080},
+      name: '720p30 Landscape',
+      maxResolution: {width: 1280, height: 720},
       maxBitrate: 8500,
       maxFramerate: 30
     },
-    {
-      name: '1080p60 Landscape',
-      maxResolution: {width: 1920, height: 1080},
-      maxBitrate: 8500,
-      maxFramerate: 60
-    }
   ]
   const [currentStreamConfig, setCurrentStreamConfig] = useState(streamConfigs[0]);
 
@@ -66,21 +68,25 @@ export default function IVSBroadcaster({data}) {
 
   useEffect(() => {
     if (isOn) {
-      // enumerate devices (also requests camera & microphone permission)
-      getInputDevices().then(devices => {
-        if (devices.videoDevices?.length) {
-          setVideoSources(devices.videoDevices);
-        }
-        if (devices.audioDevices?.length) {
-          setAudioSources(devices.audioDevices);
-        }
+      if (videoSources.length === 0) {
+        // enumerate devices (also requests camera & microphone permission)
+        getInputDevices().then(devices => {
+          if (devices.videoDevices?.length) {
+            setVideoSources(devices.videoDevices);
+          }
+          if (devices.audioDevices?.length) {
+            setAudioSources(devices.audioDevices);
+          }
+        }).catch(err => showErrorAlert(`Error getting input devices.`, err));
+      }
+      if (!clientRef.current) {
         connect(currentStreamConfig).then(() => {
-        }).catch(err => showErrorAlert(`Error connecting to camera.`, err));
-      }).catch(err => showErrorAlert(`Error getting input devices.`, err));
-    } else {
-      disconnect().then();
+        }).catch(err => showErrorAlert(`Error connecting to stream.`, err));
+      }
+    } else if (clientRef.current) {
+      disconnect().then().catch(err => showErrorAlert(`Error disconnecting to stream.`, err));
     }
-  }, [isOn, setVideoSources, setCurrentVideoSource, setAudioSources, setCurrentAudioSource])
+  }, [isOn, videoSources, setVideoSources, setCurrentVideoSource, setAudioSources, setCurrentAudioSource])
 
   async function changeStreamConfig(newConfigName) {
     await disconnect();
@@ -169,6 +175,9 @@ export default function IVSBroadcaster({data}) {
         if (params.audio) {
           await clientRef.current.addAudioInputDevice(stream, 'mic_layer');
         }
+      } else {
+        clearCanvas();
+        setVideoSettings(null);
       }
     }
     setCurrentVideoSource(videoSources.find(source => source.deviceId === videoDeviceId));
@@ -177,11 +186,9 @@ export default function IVSBroadcaster({data}) {
 
   async function disconnect() {
     await stopBroadcast();
+    await changeInputs(null, null);
     if (clientRef.current) {
       clientRef.current.detachPreview();
-    }
-    stopMediaStream();
-    if (clientRef.current) {
       clientRef.current.delete();
       clientRef.current = null;
     }
@@ -211,7 +218,18 @@ export default function IVSBroadcaster({data}) {
    */
   async function getInputDevices() {
     // getting user media triggers permissions
-    await navigator.mediaDevices.getUserMedia({video: true, audio: true});
+    mediaStreamRef.current = await navigator.mediaDevices.getUserMedia(
+      {
+        video: {
+          width: {ideal: currentStreamConfig.maxResolution.width},
+          height: {ideal: currentStreamConfig.maxResolution.height},
+          frameRate: {ideal: currentStreamConfig.maxFramerate},
+          aspectRatio: {ideal: currentStreamConfig.maxResolution.width / currentStreamConfig.maxResolution.height},
+        },
+        audio: true
+      }
+    );
+    stopMediaStream();
 
     // 2. Enumerate and filter devices
     const devices = await navigator.mediaDevices.enumerateDevices();
@@ -285,6 +303,15 @@ export default function IVSBroadcaster({data}) {
           backgroundColor: '#000',
         }}
       />
+      {videoSettings &&
+        <div
+          className={'position-absolute top-0 start-0 m-2'}
+          style={{textShadow: '1px 1px 0 black'}}
+        >
+          <div>Camera: {videoSettings.width}x{videoSettings.height} {videoSettings.frameRate}fps</div>
+          <RTCMonitor isBroadcasting={isStreaming}/>
+        </div>
+      }
       {isFullscreen ?
         <BsFullscreenExit
           className={'m-3 position-absolute top-0 end-0'}

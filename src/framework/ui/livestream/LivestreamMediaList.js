@@ -179,7 +179,7 @@ export default function LivestreamMediaList({livestreamId, livestreamData, pageI
   function handleDeleteMedia(data) {
     setDeleting(true);
     Livestreams.deleteLivestreamMedia(livestreamData.LivestreamID, livestreamSite.SiteBucketName, data.basePrefix).then(result => {
-      setListItems(listItems.filter(item => item.recordingId !== result.recordingId));
+      setListItems(listItems.filter(item => item.recordingId !== data.recordingId));
       setDeleteMedia(null)
       setDeleting(false);
     }).catch((err) => {
@@ -298,7 +298,7 @@ export default function LivestreamMediaList({livestreamId, livestreamData, pageI
                       />
                     </OverlayTrigger>
                   }
-                  {item.RecordingTitle}
+                  {item.RecordingTitle ? item.RecordingTitle : <>&nbsp;</>}
                 </td>
               </tr>
             ))}

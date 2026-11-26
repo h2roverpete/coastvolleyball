@@ -2,7 +2,7 @@ import React, {useEffect, useRef, useState} from 'react';
 import {useRestApi} from "../../api/RestApi";
 import './IVSPlayer.css';
 import {useSiteContext} from "../content/Site";
-import {create, isPlayerSupported, MediaPlayer, PlayerEventType} from 'amazon-ivs-player';
+import {create, isPlayerSupported, MediaPlayer, PlayerEventType, PlayerState} from 'amazon-ivs-player';
 import {isValidUrl} from "../../util/Validators";
 
 /**
@@ -65,12 +65,18 @@ export default function IVSPlayer({data, url, replayAvailable}) {
     return () => clearInterval(intervalId);
   }, [data, Livestreams, setStreamInfo, showErrorAlert]);
 
+  function onStreamEnded() {
+    deletePlayer()
+    setStreamInfo(null);
+  }
+
   useEffect(() => {
     if (data && streamInfo && !playerRef.current && isPlayerSupported && data.IVSPlaybackURL) {
       playerRef.current = create({
         wasmWorker: '/ivs/amazon-ivs-wasmworker.min.js',
         wasmBinary: '/ivs/amazon-ivs-wasmworker.min.wasm',
       });
+      playerRef.current.addEventListener(PlayerState.ENDED, onStreamEnded)
       playerRef.current.attachHTMLVideoElement(videoRef.current);
       playerRef.current.load(data.IVSPlaybackURL);
       playerRef.current.play();

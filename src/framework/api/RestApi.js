@@ -1,6 +1,7 @@
 import React, {useCallback, useContext, useRef} from 'react';
 import {useCookies} from "react-cookie";
 import axios from "axios";
+import {useAuth} from "../auth/AuthProvider";
 
 export const RestApiContext = React.createContext({});
 
@@ -10,7 +11,7 @@ export default function RestApi(props) {
 
   const siteId = parseInt(process.env.REACT_APP_SITE_ID);
   const apiKey = process.env.REACT_APP_API_KEY;
-  const [cookies] = useCookies(); // can't use auth context, access directly
+  const [cookies, setCookie, removeCookie] = useCookies();
 
   axios.defaults.headers.common["x-api-key"] = apiKey;
   if (cookies.token) {
@@ -1033,12 +1034,21 @@ export default function RestApi(props) {
             axios.defaults.headers.common["Authorization"] = `Bearer ${newToken.access_token}`;
           } catch (err2) {
             console.error(`Error refreshing auth token.`, err2);
-            // throw original error
-            throw error;
+            // log out and fail silently if refresh fails
+            removeCookie('token');
           }
-          // don't surround retry with try/catch, caller can catch the error
-          console.debug(`Retrying REST API call.`);
-          return await (callFactory())();
+          try {
+            console.debug(`Retrying REST API call.`);
+            return await (callFactory())();
+          } catch (error) {
+            if (error.status === 401) {
+              // log out if retry fails
+              removeCookie('token');
+            } else {
+              // other error
+              throw error;
+            }
+          }
         } else {
           throw error;
         }
