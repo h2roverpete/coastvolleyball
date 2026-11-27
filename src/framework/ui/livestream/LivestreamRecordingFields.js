@@ -65,7 +65,7 @@ export default function LivestreamRecordingFields({siteData, livestreamId, recor
   });
 
   const labelCols = 4;
-  return <>
+  return <div className={'Editor'}>
     <Row>
       <Form.Label
         column={'sm'}
@@ -122,8 +122,8 @@ export default function LivestreamRecordingFields({siteData, livestreamId, recor
     <CrudButtons
       size={'sm'}
       keyName={'LivestreamRecordingID'}
-      type={'Recording'}
       addAction={'Publish'}
+      deleteAction={'Unpublish'}
       isDataValid={isDataValid}
       onUpdate={handleUpdate}
       onDelete={handleDelete}
@@ -131,6 +131,6 @@ export default function LivestreamRecordingFields({siteData, livestreamId, recor
       updating={updating}
       deleting={deleting}
     />
-  </>;
+  </div>;
 
 }

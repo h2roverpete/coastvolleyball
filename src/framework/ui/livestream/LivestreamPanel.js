@@ -8,20 +8,17 @@ import {
 } from "react-bootstrap";
 import {BsCopy} from "react-icons/bs";
 import {lazy, Suspense, useEffect, useState} from "react";
-import IVSPlayer from "./IVSPlayer";
 import EditorPanel from "../editor/EditorPanel";
 import {useRestApi} from "../../api/RestApi";
 import {useSiteContext} from "../content/Site";
 import {useAuth} from "../../auth/AuthProvider";
 import {Resource, Permission} from "../../auth/Permissions";
-import NotificationSignupModal from "./NotificationSignupModal";
 import FormEditor from "../editor/FormEditor";
 import LivestreamSmsFields from "./LivestreamSmsFields";
-import LivestreamPlayerPanel from "./LivestreamPlayerPanel";
 
 const IVSBroadcaster = lazy(() => import("./IVSBroadcaster"));
-const LivestreamRecordingList = lazy(() => import("./LivestreamRecordingList"));
 const LivestreamMediaList = lazy(() => import("./LivestreamMediaList"));
+const LivestreamPlayerPanel = lazy(() => import("./LivestreamPlayerPanel"));
 
 export default function LivestreamPanel({data, livestreamId, menuItems}) {
 
@@ -32,7 +29,6 @@ export default function LivestreamPanel({data, livestreamId, menuItems}) {
   const [copyIngestUrlTooltip, setCopyIngestUrlTooltip] = useState('Copy URL to clipboard.');
   const [copyKeyTooltip, setCopyKeyTooltip] = useState('Copy key to clipboard.');
   const [livestreamData, setLivestreamData] = useState(data);
-  const [replayUrl, setReplayUrl] = useState(null);
 
   const canBroadcast = hasPermission(Resource.LIVESTREAM, Permission.BROADCAST);
   const canAdmin = hasPermission(Resource.LIVESTREAM, Permission.ADMIN);
@@ -64,21 +60,17 @@ export default function LivestreamPanel({data, livestreamId, menuItems}) {
     })
   }
 
-  function handleReplay(recordingData) {
-    setReplayUrl(recordingData.MediaURL);
-  }
-
   return <>
     {livestreamData && <Suspense>
       {canBroadcast ? <div className={'d-flex w-100 flex-column'}>
           <Tabs defaultActiveKey={'view'}>
-            <Tab title={'View'} eventKey={'view'} className={'p-2 border border-top-0'}>
-              <LivestreamPlayerPanel livestreamData={livestreamData}/>
+            <Tab title={'View'} eventKey={'view'} className={'p-2 border border-top-0'} mountOnEnter unmountOnExit>
+              <Suspense><LivestreamPlayerPanel livestreamData={livestreamData}/></Suspense>
             </Tab>
-            <Tab title={'Broadcast'} eventKey={'broadcast'} className={'p-2 border border-top-0'}>
+            <Tab title={'Broadcast'} eventKey={'broadcast'} className={'p-2 border border-top-0'} mountOnEnter unmountOnExit>
               <Suspense><IVSBroadcaster data={livestreamData}/></Suspense>
             </Tab>
-            <Tab title={'Recordings'} eventKey={'recordings'} className={'p-2 border border-top-0'}>
+            <Tab title={'Recordings'} eventKey={'recordings'} className={'p-2 border border-top-0'} mountOnEnter unmountOnExit>
               <Suspense><LivestreamMediaList livestreamData={livestreamData}/></Suspense>
             </Tab>
           </Tabs>

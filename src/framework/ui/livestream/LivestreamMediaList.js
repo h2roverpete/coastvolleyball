@@ -168,7 +168,13 @@ export default function LivestreamMediaList({livestreamId, livestreamData, pageI
 
   function handleDelete(data) {
     setEdit(null);
-    setListItems(listItems.filter(item => item.recordingId !== data.recordingId));
+    setListItems(listItems.map(item => {
+      if (item.recordingId !== data.recordingId) {
+        delete item.LivestreamRecordingID;
+        delete item.RecordingTitle;
+      }
+      return item;
+    }));
   }
 
   const dateTimeFormatter = new Intl.DateTimeFormat(undefined, {
@@ -178,12 +184,25 @@ export default function LivestreamMediaList({livestreamId, livestreamData, pageI
 
   function handleDeleteMedia(data) {
     setDeleting(true);
+    // delete s3 files for livestream
     Livestreams.deleteLivestreamMedia(livestreamData.LivestreamID, livestreamSite.SiteBucketName, data.basePrefix).then(result => {
       setListItems(listItems.filter(item => item.recordingId !== data.recordingId));
-      setDeleteMedia(null)
-      setDeleting(false);
+      if (data.LivestreamRecordingID) {
+        // also delete published recording
+        Livestreams.deleteLivestreamRecording(data.LivestreamID, data.LivestreamRecordingID).then(() => {
+          setDeleteMedia(null)
+          setDeleting(false);
+        }).catch(err => {
+          showErrorAlert(`Error deleting recording: ${err}`);
+          setDeleting(false);
+        })
+      } else {
+        setDeleteMedia(null)
+        setDeleting(false);
+      }
     }).catch((err) => {
       showErrorAlert(`Error deleting livestream media.`, err);
+      setDeleting(false);
     })
   }
 
@@ -304,22 +323,24 @@ export default function LivestreamMediaList({livestreamId, livestreamData, pageI
             ))}
             </tbody>
           </Table>
-          <Modal show={view !== null} onHide={() => setView(null)}>
-            {view && livestream &&
-              <ModalBody className="position-relative">
-                <BsXLg
-                  role={'button'}
-                  className={'position-absolute m-3 top-0 end-0'}
-                  onClick={() => setView(null)}
-                />
-                <h5>{view.RecordingTitle ? view.RecordingTitle : `${livestream.LivestreamName} Livestream`}</h5>
-                <div className={'mb-3'}>{dateTimeFormatter.format(new Date(view.recordedAt))}</div>
-                <IVSPlayer
-                  url={livestreamSite && view ? `${livestreamSite?.SiteRootUrl}/${view?.masterPlaylistKey}` : null}
-                />
-              </ModalBody>
-            }
-          </Modal>
+          {view &&
+            <Modal show={true} onHide={() => setView(null)}>
+              {view && livestream &&
+                <ModalBody className="position-relative">
+                  <BsXLg
+                    role={'button'}
+                    className={'position-absolute m-3 top-0 end-0'}
+                    onClick={() => setView(null)}
+                  />
+                  <h5>{view.RecordingTitle ? view.RecordingTitle : `${livestream.LivestreamName} Livestream`}</h5>
+                  <div className={'mb-3'}>{dateTimeFormatter.format(new Date(view.recordedAt))}</div>
+                  <IVSPlayer
+                    url={livestreamSite && view ? `${livestreamSite?.SiteRootUrl}/${view?.masterPlaylistKey}` : null}
+                  />
+                </ModalBody>
+              }
+            </Modal>
+          }
         </>}
       <Modal show={edit !== null} onHide={() => setEdit(null)}>
         <ModalBody>

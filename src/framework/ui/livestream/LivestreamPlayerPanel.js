@@ -10,7 +10,7 @@ export default function LivestreamPlayerPanel({livestreamData}) {
   const [replayList, setReplayList] = useState([]);
 
   function handleReplay(data) {
-    setReplayUrl(data.MediaURL);
+    setReplayUrl(data ? data.MediaURL : null);
   }
 
   return <Suspense>

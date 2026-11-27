@@ -34,7 +34,8 @@ export default function CrudButtons(
     extraButtons,
     size,
     addAction = 'Add',
-    updateAction = 'Update'
+    updateAction = 'Update',
+    deleteAction = 'Delete'
   }
 ) {
 
@@ -82,7 +83,7 @@ export default function CrudButtons(
             <div style={{
               gridArea: '1/1',
               visibility: !deleting ? 'visible' : 'hidden'
-            }}> Delete {type}</div>
+            }}> {deleteAction} {type}</div>
             <Spinner size="sm" style={{gridArea: '1/1', visibility: deleting ? 'visible' : 'hidden'}}/>
           </div>
         </Button>

@@ -81,9 +81,11 @@ export default function IVSBroadcaster({data}) {
   ]
   const [currentStreamConfig, setCurrentStreamConfig] = useState(/** @type StreamConfig */ streamConfigs[0]);
 
-  // Clean up hardware and stream if the user navigates away
   useEffect(() => {
-    return () => disconnect();
+    return () => {
+      // Clean up media stream and broadcast client on unmount
+      disconnect().then().catch();
+    }
   }, []);
 
   async function changeStreamConfig(newConfigName) {
@@ -163,12 +165,12 @@ export default function IVSBroadcaster({data}) {
   }
 
   /**
-   * Change the input media devices.
+   * Change the input video / audio devices.
    *
-   * @param {String|null} videoDeviceId  Video device ID or null or empty string for no video.
-   * @param {String|null} audioDeviceId  Audio device ID or null or empty string for no audio.
+   * @param {String|null} videoDeviceId  Video device ID, or null or empty string for no video.
+   * @param {String|null} audioDeviceId  Audio device ID, or null or empty string for no audio.
+   * @param {StreamConfig} [streamConfig] Change the stream configuration along with the inputs.
    *
-   * @param {StreamConfig} [streamConfig] Optionally change the stream configuration along with the inputs.
    * @returns {Promise<void>}
    */
   async function changeInputs(videoDeviceId, audioDeviceId, streamConfig) {
@@ -243,6 +245,9 @@ export default function IVSBroadcaster({data}) {
     clearCanvas();
   }
 
+  /**
+   * Clear the display canvas (fill with black)
+   */
   function clearCanvas() {
     if (canvasRef.current) {
       const ctx = canvasRef.current.getContext('2d');
@@ -252,7 +257,7 @@ export default function IVSBroadcaster({data}) {
   }
 
   /**
-   * Stop the current media stream and delete the ref to it
+   * Stop the current media stream and delete the reference to it
    */
   function stopMediaStream() {
     if (mediaStreamRef.current) {
@@ -263,9 +268,10 @@ export default function IVSBroadcaster({data}) {
   }
 
   /**
-   * Get the list of available input media devices and save to device state
+   * Populate the lists of available input media devices.
+   * Triggers camera permissions on the user's device.
    *
-   * @returns {Promise<{videoDevices: MediaDeviceInfo[], audioDevices: MediaDeviceInfo[]}>}
+   * @returns {Promise<void>}
    */
   async function getInputDevices() {
 
@@ -302,12 +308,6 @@ export default function IVSBroadcaster({data}) {
       } else {
         setAudioSources([]);
       }
-
-      // return new device lists
-      return {videoDevices, audioDevices};
-    } else {
-      // return saved device lists
-      return {videoDevices: videoSources, audioDevices: audioSources};
     }
   }
 
