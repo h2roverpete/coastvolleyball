@@ -1,6 +1,6 @@
 import {Swiper, SwiperSlide, useSwiper} from "swiper/react";
 import {Autoplay, Virtual} from "swiper/modules";
-import React, {useRef, useState} from "react";
+import React, {useEffect, useRef, useState} from "react";
 import 'swiper/css';
 import {BsChevronLeft, BsChevronRight, BsFullscreen, BsFullscreenExit, BsPause, BsPlay} from "react-icons/bs";
 
@@ -127,6 +127,7 @@ export default function Gallery({gallerySite, galleryPhotos, onSlide}) {
             delay: 3000,
             loop: true,
           }}
+          onSwiper={(swiper)=>swiper.autoplay.stop()}
           onAutoplayStart={() => setPlaying(true)}
           onAutoplayStop={() => setPlaying(false)}
         >
