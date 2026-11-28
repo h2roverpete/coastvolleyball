@@ -93,6 +93,7 @@ export default function SiteFields(props) {
             <Form.Label column={'sm'} className={'required'} htmlFor={'SiteName'}>Site Name</Form.Label>
             <Form.Control
               size={'sm'}
+              name={'SiteName'}
               id={'SiteName'}
               isValid={formData.isTouched('SiteName') && formData.edits?.SiteName?.length > 0}
               isInvalid={formData.isTouched('SiteName') && !formData.edits?.SiteName}
@@ -106,6 +107,7 @@ export default function SiteFields(props) {
             <Form.Label column={'sm'} htmlFor={'SiteRootUrl'}>URL</Form.Label>
             <Form.Control
               size={'sm'}
+              name={'SiteRootUrl'}
               id={'SiteRootUrl'}
               isValid={formData.isTouched('SiteRootUrl') && isValidUrl(formData.edits?.SiteRootUrl)}
               isInvalid={formData.isTouched('SiteRootUrl') && formData.edits.SiteRootUrl?.length && !isValidUrl(formData.edits?.SiteRootUrl)}
@@ -119,6 +121,7 @@ export default function SiteFields(props) {
             <Form.Label column={'sm'} htmlFor={'SiteAdminEmail'}>Admin Email</Form.Label>
             <Form.Control
               size={'sm'}
+              name={'SiteAdminEmail'}
               id={'SiteAdminEmail'}
               isValid={formData.isTouched('SiteAdminEmail') && isValidUrl(formData.edits?.SiteAdminEmail)}
               isInvalid={formData.isTouched('SiteAdminEmail') && formData.edits.SiteAdminEmail?.length && !isValidEmail(formData.edits?.SiteAdminEmail)}
@@ -133,6 +136,7 @@ export default function SiteFields(props) {
             <Form.Select
               size={'sm'}
               name={'SiteStyle'}
+              id={'SiteStyle'}
               value={formData.edits?.SiteStyle || ''}
               onChange={(e) => formData.onDataChanged({name: 'SiteStyle', value: e.target.value})}
             >
@@ -158,6 +162,7 @@ export default function SiteFields(props) {
             <Form.Label column={'sm'} htmlFor={'SiteTheme'}>Theme</Form.Label>
             <Form.Select
               size={'sm'}
+              name={'SiteTheme'}
               id={'SiteTheme'}
               value={formData.edits?.SiteTheme || ''}
               onChange={(e) => formData.onDataChanged({name: 'SiteTheme', value: e.target.value})}
@@ -172,6 +177,7 @@ export default function SiteFields(props) {
             <Form.Label column={'sm'} htmlFor={'SiteBucketName'}>S3 Bucket</Form.Label>
             <Form.Control
               size={'sm'}
+              name={'SiteBucketName'}
               id={'SiteBucketName'}
               isValid={formData.isTouched('SiteBucketName') && isValidBucketName(formData.edits?.SiteBucketName)}
               isInvalid={formData.isTouched('SiteBucketName') && !isValidBucketName(formData.edits?.SiteBucketName)}
@@ -185,6 +191,7 @@ export default function SiteFields(props) {
             <Form.Label column={'sm'} className={''} htmlFor={'GoogleClientID'}>Google Client ID</Form.Label>
             <Form.Control
               size={'sm'}
+              name={'GoogleClientID'}
               id={'GoogleClientID'}
               placeholder={'G-XXXXXXXXXX'}
               value={formData.edits?.GoogleClientID || ''}
@@ -197,6 +204,8 @@ export default function SiteFields(props) {
             <Form.Check
               checked={formData.edits?.NoIndex || ''}
               label={`Don't index site`}
+              id={'NoIndex'}
+              name={'NoIndex'}
               onChange={(e) => formData.onDataChanged({name: 'NoIndex', value: e.target.checked})}
             />
           </Col>

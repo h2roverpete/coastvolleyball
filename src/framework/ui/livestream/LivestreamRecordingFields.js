@@ -56,7 +56,14 @@ export default function LivestreamRecordingFields({siteData, livestreamId, recor
   }
 
   function handleDelete(data) {
-    onDelete?.(data);
+    setDeleting(true);
+    Livestreams.deleteLivestreamRecording(data.LivestreamID,data.LivestreamRecordingID).then(result => {
+      setDeleting(false);
+      onDelete?.(data);
+    }).catch(err => {
+      showErrorAlert(err);
+      setDeleting(false);
+    })
   }
 
   const dateTimeFormatter = new Intl.DateTimeFormat(undefined, {
@@ -78,6 +85,7 @@ export default function LivestreamRecordingFields({siteData, livestreamId, recor
         <Form.Control
           size={'sm'}
           name={'RecordingTitle'}
+          id={'RecordingTitle'}
           isValid={formData.isTouched('RecordingTitle') && formData.edits.RecordingTitle?.length > 0}
           isInvalid={formData.isTouched('RecordingTitle') && !(formData.edits.RecordingTitle?.length > 0)}
           value={formData.edits?.RecordingTitle || ''}
@@ -97,6 +105,7 @@ export default function LivestreamRecordingFields({siteData, livestreamId, recor
         <Form.Control
           size={'sm'}
           name={'RecordedAt'}
+          id={'RecordedAt'}
           value={formData.edits?.RecordedAt ? dateTimeFormatter.format(new Date(formData.edits?.RecordedAt)) : ''}
           disabled={true}
         />
@@ -108,12 +117,13 @@ export default function LivestreamRecordingFields({siteData, livestreamId, recor
         sm={labelCols}
         htmlFor={'DurationMS'}
       >
-        Recorded At
+        Duration
       </Form.Label>
       <Col>
         <Form.Control
           size={'sm'}
           name={'DurationMS'}
+          id={'DurationMS'}
           value={formData.edits?.DurationMS ? new Date(formData.edits.DurationMS).toISOString().slice(11, 19) : ''}
           disabled={true}
         />

@@ -118,7 +118,7 @@ export default function PageFields({data, pageId, siteId, onUpdate, onDelete, on
     </Button>
   }</>;
 
-  return (<>
+  return (<Form>
     <Row>
       <Col sm={4}>
         <Form.Label
@@ -163,6 +163,7 @@ export default function PageFields({data, pageId, siteId, onUpdate, onDelete, on
         <Form.Control
           size={'sm'}
           id={'PageMetaTitle'}
+          name={'PageMetaTitle'}
           value={formData.edits?.PageMetaTitle || ''}
           onChange={(e) => formData.onDataChanged({name: 'PageMetaTitle', value: e.target.value})}
         />
@@ -178,6 +179,7 @@ export default function PageFields({data, pageId, siteId, onUpdate, onDelete, on
         </Form.Label>
         <Form.Control
           size={'sm'}
+          name={'PageMetaDescription'}
           id={'PageMetaDescription'}
           value={formData.edits?.PageMetaDescription || ''}
           onChange={(e) => formData.onDataChanged({name: 'PageMetaDescription', value: e.target.value})}
@@ -192,6 +194,7 @@ export default function PageFields({data, pageId, siteId, onUpdate, onDelete, on
         </Form.Label>
         <Form.Control
           size={'sm'}
+          name={'PageMetaKeywords'}
           id={'PageMetaKeywords'}
           value={formData.edits?.PageMetaKeywords || ''}
           onChange={(e) => formData.onDataChanged({name: 'PageMetaKeywords', value: e.target.value})}
@@ -203,6 +206,7 @@ export default function PageFields({data, pageId, siteId, onUpdate, onDelete, on
         <Form.Check
           className={'form-control-sm'}
           checked={formData.edits?.PageHidden || false}
+          name={'PageHidden'}
           id={'PageHidden'}
           label={'Hide page from site navigation'}
           onChange={(e) => formData.onDataChanged({name: 'PageHidden', value: e.target.checked})}
@@ -214,6 +218,7 @@ export default function PageFields({data, pageId, siteId, onUpdate, onDelete, on
         <Form.Check
           className={'form-control-sm'}
           checked={formData.edits?.RequiresLogin || false}
+          name={'RequiresLogin'}
           id={'RequiresLogin'}
           label={'Requires user login'}
           onChange={(e) => formData.onDataChanged({name: 'RequiresLogin', value: e.target.checked})}
@@ -225,6 +230,7 @@ export default function PageFields({data, pageId, siteId, onUpdate, onDelete, on
         <Form.Check
           className={'form-control-sm'}
           checked={formData.edits?.RequiresPassword || false}
+          name={'RequiresPassword'}
           id={'RequiresPassword'}
           label={'Requires password'}
           onChange={(e) => formData.onDataChanged({name: 'RequiresPassword', value: e.target.checked})}
@@ -236,7 +242,8 @@ export default function PageFields({data, pageId, siteId, onUpdate, onDelete, on
           type={'password'}
           size={'sm'}
           sm={4}
-          id={'RequiresPassword'}
+          name={'PagePassword'}
+          id={'PagePassword'}
           value={formData.edits?.PagePassword || ''}
           disabled={!formData.edits?.RequiresPassword}
           onChange={(e) => formData.onDataChanged({name: 'PagePassword', value: e.target.value})}
@@ -267,5 +274,5 @@ export default function PageFields({data, pageId, siteId, onUpdate, onDelete, on
         </div>
       </Modal.Body>
     </Modal>
-  </>);
+  </Form>);
 }

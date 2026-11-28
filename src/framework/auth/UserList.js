@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useMemo, useState} from "react";
+import {Fragment, useCallback, useEffect, useMemo, useState} from "react";
 import {useRestApi} from "framework/api/RestApi";
 import {BsPencil, BsSortDown, BsSortUp} from "react-icons/bs";
 import {Button, CloseButton, Col, OverlayTrigger, Row, Table, Tooltip} from "react-bootstrap";
@@ -28,14 +28,14 @@ export default function UserList({siteId, pageId}) {
   const [edit, setEdit] = useState(/** @type {NewUserData} */null);
   const [view, setView] = useState(/** @type {NewUserData} */null);
 
-  const show = useMemo(()=>{
+  const show = useMemo(() => {
     // restrict display to a specific page ID
     if (pageId) {
       return pageData?.PageID === pageId;
     } else {
       return true;
     }
-  },[pageId, pageData])
+  }, [pageId, pageData])
 
   useEffect(() => {
     setCanEdit(hasPermission?.(Resource.SITE, Permission.ADMIN));
@@ -187,42 +187,44 @@ export default function UserList({siteId, pageId}) {
             </tr>
             </thead>
             <tbody>
-            {listItems?.map((item) => (
-              <tr
-                role={"button"}
-                key={item.UserID}
-                onClick={() => setView(item)}
-                className={'EditableRow'}
-              >
-                <td>
-                  {item.UserID}
-                </td>
-                {!siteId &&
+            {listItems?.map((item) =>
+              <Fragment key={item.UserID}>{item.UserID > 0 &&
+                <tr
+                  role={"button"}
+                  key={item.UserID}
+                  onClick={() => setView(item)}
+                  className={'EditableRow'}
+                >
                   <td>
-                    {item.SiteID}
+                    {item.UserID}
                   </td>
-                }
-                <td className={'d-flex align-items-center position-relative'}>
-                  <OverlayTrigger
-                    delay={{show: 1000, hide: 500}}
-                    overlay={<Tooltip>Edit user</Tooltip>}
-                  >
-                    <BsPencil
-                      className={'EditPencil me-2 position-absolute'}
-                      style={{left: '-20px'}}
-                      onClick={(e) => {
-                        setEdit(item);
-                        e.stopPropagation();
-                      }}
-                    />
-                  </OverlayTrigger>
-                  {item.UserName}
-                </td>
-                <td>
-                  {item.UserEmail}
-                </td>
-              </tr>
-            ))}
+                  {!siteId &&
+                    <td>
+                      {item.SiteID}
+                    </td>
+                  }
+                  <td className={'d-flex align-items-center position-relative'}>
+                    <OverlayTrigger
+                      delay={{show: 1000, hide: 500}}
+                      overlay={<Tooltip>Edit user</Tooltip>}
+                    >
+                      <BsPencil
+                        className={'EditPencil me-2 position-absolute'}
+                        style={{left: '-20px'}}
+                        onClick={(e) => {
+                          setEdit(item);
+                          e.stopPropagation();
+                        }}
+                      />
+                    </OverlayTrigger>
+                    {item.UserName}
+                  </td>
+                  <td>
+                    {item.UserEmail}
+                  </td>
+                </tr>
+              }</Fragment>
+            )}
             </tbody>
           </Table>
           <Row className="mt-2">

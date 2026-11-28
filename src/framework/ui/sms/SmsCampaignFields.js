@@ -128,6 +128,7 @@ export default function SmsCampaignFields({campaign, smsCampaignId, onAdd, onUpd
               <Form.Control
                 size={'sm'}
                 name={'CampaignName'}
+                id={'CampaignName'}
                 isValid={formData.isTouched('CampaignName') && formData.edits.CampaignName?.length > 0}
                 isInvalid={formData.isTouched('CampaignName') && !(formData.edits.CampaignName?.length > 0)}
                 value={formData.edits?.CampaignName || ''}
@@ -147,6 +148,7 @@ export default function SmsCampaignFields({campaign, smsCampaignId, onAdd, onUpd
               <Form.Select
                 size={'sm'}
                 name={'SiteID'}
+                id={'SiteID'}
                 value={formData.edits?.SiteID || 0}
                 onChange={(e) => formData.onDataChanged({name: 'SiteID', value: parseInt(e.target.value)})}
               >
@@ -171,6 +173,7 @@ export default function SmsCampaignFields({campaign, smsCampaignId, onAdd, onUpd
               <EmailField
                 size={'sm'}
                 name={'CampaignAdminEmail'}
+                id={'CampaignAdminEmail'}
                 value={formData.edits?.CampaignAdminEmail || ''}
                 onChange={(e) => formData.onDataChanged({name: 'CampaignAdminEmail', value: e.target.value})}
               />
@@ -180,12 +183,14 @@ export default function SmsCampaignFields({campaign, smsCampaignId, onAdd, onUpd
             <Form.Label
               column={'sm'}
               sm={labelCols}
+              htmlFor={'TextCampaign'}
             >
               Message Formats
             </Form.Label>
             <Col className={'col-sm-6'}>
               <Form.Check
                 name={'TextCampaign'}
+                id={'TextCampaign'}
                 checked={formData.edits?.TextCampaign === true}
                 onChange={(e) => formData.onDataChanged({name: 'TextCampaign', value: e.target.checked})}
                 label={'Text Message'}
@@ -194,6 +199,7 @@ export default function SmsCampaignFields({campaign, smsCampaignId, onAdd, onUpd
               />
               <Form.Check
                 name={'EmailCampaign'}
+                id={'EmailCampaign'}
                 checked={formData.edits?.EmailCampaign === true}
                 onChange={(e) => formData.onDataChanged({name: 'EmailCampaign', value: e.target.checked})}
                 label={'Email From'}
@@ -282,6 +288,7 @@ export default function SmsCampaignFields({campaign, smsCampaignId, onAdd, onUpd
               <Form.Control
                 size={'sm'}
                 name={'CampaignOriginationIdentity'}
+                id={'CampaignOriginationIdentity'}
                 isValid={formData.isTouched('CampaignOriginationIdentity') && formData.edits.CampaignOriginationIdentity?.length > 0}
                 isInvalid={formData.isTouched('CampaignOriginationIdentity') && !(formData.edits.CampaignOriginationIdentity?.length > 0)}
                 value={formData.edits?.CampaignOriginationIdentity || ''}
@@ -301,6 +308,7 @@ export default function SmsCampaignFields({campaign, smsCampaignId, onAdd, onUpd
               <Form.Check
                 type={'radio'}
                 name={'CampaignOriginationIsRCS'}
+                id={'CampaignOriginationIsRCS'}
                 value={0}
                 inline
                 checked={formData.edits.CampaignOriginationIsRCS !== 1}
@@ -310,6 +318,7 @@ export default function SmsCampaignFields({campaign, smsCampaignId, onAdd, onUpd
               <Form.Check
                 type={'radio'}
                 name={'CampaignOriginationIsRCS'}
+                id={'CampaignOriginationIsRCS'}
                 value={1}
                 inline
                 checked={formData.edits.CampaignOriginationIsRCS === 1}
@@ -330,6 +339,7 @@ export default function SmsCampaignFields({campaign, smsCampaignId, onAdd, onUpd
               <Form.Control
                 size={'sm'}
                 name={'CampaignFallbackOriginationIdentity'}
+                id={'CampaignFallbackOriginationIdentity'}
                 isValid={formData.isTouched('CampaignFallbackOriginationIdentity') && formData.edits.CampaignFallbackOriginationIdentity?.length > 0}
                 isInvalid={formData.isTouched('CampaignFallbackOriginationIdentity') && !(formData.edits.CampaignFallbackOriginationIdentity?.length > 0)}
                 value={formData.edits?.CampaignFallbackOriginationIdentity || ''}
@@ -352,6 +362,7 @@ export default function SmsCampaignFields({campaign, smsCampaignId, onAdd, onUpd
               <Form.Control
                 size={'sm'}
                 name={'CampaignAdminOriginationIdentity'}
+                id={'CampaignAdminOriginationIdentity'}
                 isValid={formData.isTouched('CampaignAdminOriginationIdentity') && formData.edits.CampaignAdminOriginationIdentity?.length > 0}
                 isInvalid={formData.isTouched('CampaignAdminOriginationIdentity') && !(formData.edits.CampaignAdminOriginationIdentity?.length > 0)}
                 value={formData.edits?.CampaignAdminOriginationIdentity || ''}
@@ -374,6 +385,7 @@ export default function SmsCampaignFields({campaign, smsCampaignId, onAdd, onUpd
               <Form.Control
                 size={'sm'}
                 name={'CampaignSnsTopicArn'}
+                id={'CampaignSnsTopicArn'}
                 isValid={formData.isTouched('CampaignSnsTopicArn') && formData.edits.CampaignName?.length > 0}
                 isInvalid={formData.isTouched('CampaignSnsTopicArn') && !(formData.edits.CampaignName?.length > 0)}
                 value={formData.edits?.CampaignSnsTopicArn || ''}
@@ -402,6 +414,7 @@ export default function SmsCampaignFields({campaign, smsCampaignId, onAdd, onUpd
                 rows={3}
                 size={'sm'}
                 name={'CampaignDescription'}
+                id={'CampaignDescription'}
                 isValid={formData.isTouched('CampaignDescription') && formData.edits.CampaignDescription?.length > 0}
                 isInvalid={formData.isTouched('CampaignDescription') && !(formData.edits.CampaignDescription?.length > 0)}
                 value={formData.edits?.CampaignDescription || ''}
@@ -423,6 +436,7 @@ export default function SmsCampaignFields({campaign, smsCampaignId, onAdd, onUpd
                 rows={8}
                 size={'sm'}
                 name={'CampaignAgreement'}
+                id={'CampaignAgreement'}
                 isValid={formData.isTouched('CampaignAgreement') && formData.edits.CampaignAgreement?.length > 0}
                 isInvalid={formData.isTouched('CampaignAgreement') && !(formData.edits.CampaignAgreement?.length > 0)}
                 value={formData.edits?.CampaignAgreement || ''}
@@ -444,6 +458,7 @@ export default function SmsCampaignFields({campaign, smsCampaignId, onAdd, onUpd
                 rows={8}
                 size={'sm'}
                 name={'CampaignTermsAndConditions'}
+                id={'CampaignTermsAndConditions'}
                 isValid={formData.isTouched('CampaignTermsAndConditions') && formData.edits.CampaignTermsAndConditions?.length > 0}
                 isInvalid={formData.isTouched('CampaignTermsAndConditions') && !(formData.edits.CampaignTermsAndConditions?.length > 0)}
                 value={formData.edits?.CampaignTermsAndConditions || ''}
@@ -463,6 +478,7 @@ export default function SmsCampaignFields({campaign, smsCampaignId, onAdd, onUpd
               <Form.Control
                 size={'sm'}
                 name={'CampaignSubmitButton'}
+                id={'CampaignSubmitButton'}
                 isValid={formData.isTouched('CampaignSubmitButton') && formData.edits.CampaignSubmitButton?.length > 0}
                 isInvalid={formData.isTouched('CampaignSubmitButton') && !(formData.edits.CampaignSubmitButton?.length > 0)}
                 value={formData.edits?.CampaignSubmitButton || ''}
@@ -485,6 +501,7 @@ export default function SmsCampaignFields({campaign, smsCampaignId, onAdd, onUpd
                 rows={3}
                 size={'sm'}
                 name={'CampaignConfirmation'}
+                id={'CampaignConfirmation'}
                 isValid={formData.isTouched('CampaignConfirmation') && formData.edits.CampaignConfirmation?.length > 0}
                 isInvalid={formData.isTouched('CampaignConfirmation') && !(formData.edits.CampaignConfirmation?.length > 0)}
                 value={formData.edits?.CampaignConfirmation || ''}
@@ -504,6 +521,7 @@ export default function SmsCampaignFields({campaign, smsCampaignId, onAdd, onUpd
               <Form.Control
                 size={'sm'}
                 name={'CampaignResubmitButton'}
+                id={'CampaignResubmitButton'}
                 isValid={formData.isTouched('CampaignResubmitButton') && formData.edits.CampaignResubmitButton?.length > 0}
                 isInvalid={formData.isTouched('CampaignResubmitButton') && !(formData.edits.CampaignResubmitButton?.length > 0)}
                 value={formData.edits?.CampaignResubmitButton || ''}
@@ -534,6 +552,7 @@ export default function SmsCampaignFields({campaign, smsCampaignId, onAdd, onUpd
                 rows={3}
                 size={'sm'}
                 name={'CampaignConfirmationMessage'}
+                id={'CampaignConfirmationMessage'}
                 isValid={formData.isTouched('CampaignConfirmationMessage') && formData.edits.CampaignConfirmationMessage?.length > 0}
                 isInvalid={formData.isTouched('CampaignConfirmationMessage') && !(formData.edits.CampaignConfirmationMessage?.length > 0)}
                 value={formData.edits?.CampaignConfirmationMessage || ''}
@@ -555,6 +574,7 @@ export default function SmsCampaignFields({campaign, smsCampaignId, onAdd, onUpd
                 rows={3}
                 size={'sm'}
                 name={'CampaignHelpMessage'}
+                id={'CampaignHelpMessage'}
                 isValid={formData.isTouched('CampaignHelpMessage') && formData.edits.CampaignHelpMessage?.length > 0}
                 isInvalid={formData.isTouched('CampaignHelpMessage') && !(formData.edits.CampaignHelpMessage?.length > 0)}
                 value={formData.edits?.CampaignHelpMessage || ''}
@@ -576,6 +596,7 @@ export default function SmsCampaignFields({campaign, smsCampaignId, onAdd, onUpd
                 rows={3}
                 size={'sm'}
                 name={'CampaignStopMessage'}
+                id={'CampaignStopMessage'}
                 isValid={formData.isTouched('CampaignStopMessage') && formData.edits.CampaignStopMessage?.length > 0}
                 isInvalid={formData.isTouched('CampaignStopMessage') && !(formData.edits.CampaignStopMessage?.length > 0)}
                 value={formData.edits?.CampaignStopMessage || ''}
@@ -597,6 +618,7 @@ export default function SmsCampaignFields({campaign, smsCampaignId, onAdd, onUpd
                 rows={7}
                 size={'sm'}
                 name={'CampaignDefaultMessage'}
+                id={'CampaignDefaultMessage'}
                 isValid={formData.isTouched('CampaignDefaultMessage') && formData.edits.CampaignDefaultMessage?.length > 0}
                 isInvalid={formData.isTouched('CampaignDefaultMessage') && !(formData.edits.CampaignDefaultMessage?.length > 0)}
                 value={formData.edits?.CampaignDefaultMessage || ''}
@@ -625,6 +647,7 @@ export default function SmsCampaignFields({campaign, smsCampaignId, onAdd, onUpd
                 rows={10}
                 size={'sm'}
                 name={'CampaignConfirmationEmail'}
+                id={'CampaignConfirmationEmail'}
                 isValid={formData.isTouched('CampaignConfirmationEmail') && formData.edits.CampaignConfirmationEmail?.length > 0}
                 isInvalid={formData.isTouched('CampaignConfirmationEmail') && !(formData.edits.CampaignConfirmationEmail?.length > 0)}
                 value={formData.edits?.CampaignConfirmationEmail || ''}

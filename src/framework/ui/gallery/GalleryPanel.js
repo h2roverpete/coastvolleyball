@@ -1,4 +1,4 @@
-import React, {Suspense, useEffect, useMemo, useRef, useState} from "react";
+import React, {useEffect, useRef, useState} from "react";
 import "react-image-gallery/styles/image-gallery.css";
 import {useRestApi} from "../../api/RestApi";
 import './Gallery.css';
@@ -12,8 +12,8 @@ import EditorPanel from "../editor/EditorPanel";
 import FormEditor from "../editor/FormEditor";
 import GalleryFields from "./GalleryFields";
 import FileDropTarget, {DropState} from '../editor/FileDropTarget';
-import ImageGallery from "react-image-gallery";
 import DescribePhotoModal from "./DescribePhotoModal";
+import Gallery from "./Gallery";
 
 /**
  * Display a photo gallery
@@ -153,30 +153,6 @@ export default function GalleryPanel({galleryId, galleryData, onUpdate, onDelete
     showErrorAlert(error);
   }
 
-  const images = useMemo(() => {
-    if (galleryPhotos?.length > 0 && gallerySite) {
-      // build list of images for gallery
-      console.debug(`Build list of images for gallery control...`);
-      const list = [];
-      for (const photo of galleryPhotos) {
-        if (photo.PhotoFile && gallerySite) {
-          // new format upload
-          list.push({
-            original: `${gallerySite.SiteRootUrl}/${photo.PhotoFile}`,
-            thumbnail: `${gallerySite.SiteRootUrl}/${photo.PhotoFile}`,
-          })
-        } else if (photo.PhotoSmall && photo.PhotoLarge) {
-          list.push({
-            original: `${gallerySite.SiteRootUrl}/images/gallery/${photo.SubDirectory.toString().padStart(3, '0')}/${photo.PhotoLarge}`,
-            thumbnail: `${gallerySite.SiteRootUrl}/images/gallery/${photo.SubDirectory.toString().padStart(3, '0')}/${photo.PhotoSmall}`,
-          })
-        }
-      }
-      console.debug(`Built list of ${list.length} images.`);
-      return list;
-    } else return [];
-  }, [galleryPhotos, gallerySite]);
-
   useEffect(() => {
     // keep current photo in sync with gallery display
     console.debug(`Checking current photo.`);
@@ -201,8 +177,8 @@ export default function GalleryPanel({galleryId, galleryData, onUpdate, onDelete
 
   const galleryRef = useRef(null);
 
-  function onSlide(currentIndex) {
-    setCurrentPhoto(galleryPhotos[currentIndex]);
+  function onSlide(swiper) {
+    setCurrentPhoto(swiper.realIndex);
   }
 
   function onDeletePhoto() {
@@ -275,11 +251,9 @@ export default function GalleryPanel({galleryId, galleryData, onUpdate, onDelete
         e.stopPropagation()
       }}
     >
-      {images?.length > 0 && (<Suspense>
-        <ImageGallery items={images} ref={galleryRef} onSlide={onSlide}/>
-      </Suspense>)}
+      <Gallery gallerySite={gallerySite} galleryPhotos={galleryPhotos} onSlide={onSlide}/>
       {canAddPhotos && (<>
-        {images && images.length === 0 && (
+        {galleryPhotos && galleryPhotos.length === 0 && (
           <div className={'Editor EmptyElement'} style={{height: '200px'}}>(Empty Gallery)</div>
         )}
         <FileDropTarget

@@ -212,6 +212,7 @@ export default function SendSmsMessagePanel({campaign}) {
                 rows={3}
                 size={'sm'}
                 name={'Message'}
+                id={'Message'}
                 value={formData?.edits.Message || ''}
                 isValid={formData?.isTouched('Message') && formData.edits.Message?.length > 0 && formData.edits.Message?.match(/[.?!]$/)}
                 isInvalid={formData?.isTouched('Message') && (!(formData.edits.Message?.length > 0) || !formData.edits.Message?.match(/[.?!]$/))}
@@ -263,6 +264,7 @@ export default function SendSmsMessagePanel({campaign}) {
               <Form.Check
                 type='radio'
                 name={'SendToAll'}
+                id={'SendToAll'}
                 checked={sendToAll}
                 onChange={() => setSendToAll(!sendToAll)}
                 label={"All subscribers"}
@@ -271,6 +273,7 @@ export default function SendSmsMessagePanel({campaign}) {
               <Form.Check
                 type='radio'
                 name={'SendToAll'}
+                id={'SendToAll'}
                 checked={!sendToAll}
                 onChange={() => setSendToAll(!sendToAll)}
                 label={"Selected subscribers"}

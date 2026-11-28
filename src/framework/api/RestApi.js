@@ -965,6 +965,7 @@ export default function RestApi(props) {
         const formData = new FormData();
         formData.append('bucketName', bucketName);
         formData.append('prefix', prefix);
+        formData.append('distributionId', process.env.REACT_APP_CLOUDFRONT_DISTRIBUTION_ID);
         const queryParams = new URLSearchParams(formData).toString();
         const response = await axios.delete(`${host}/api/v1/livestreams/${livestreamId}/media/?${queryParams}`);
         return response.data;

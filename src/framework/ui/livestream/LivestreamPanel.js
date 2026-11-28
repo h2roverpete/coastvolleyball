@@ -62,15 +62,15 @@ export default function LivestreamPanel({data, livestreamId, menuItems}) {
 
   return <>
     {livestreamData && <Suspense>
-      {canBroadcast ? <div className={'d-flex w-100 flex-column'}>
+      {canBroadcast ? <div className={'d-flex w-100 flex-column overflow-y-auto'}>
           <Tabs defaultActiveKey={'view'}>
-            <Tab title={'View'} eventKey={'view'} className={'p-2 border border-top-0'} mountOnEnter unmountOnExit>
+            <Tab title={'View'} eventKey={'view'} className={'p-2 border border-top-0'} mountOnEnter>
               <Suspense><LivestreamPlayerPanel livestreamData={livestreamData}/></Suspense>
             </Tab>
             <Tab title={'Broadcast'} eventKey={'broadcast'} className={'p-2 border border-top-0'} mountOnEnter unmountOnExit>
               <Suspense><IVSBroadcaster data={livestreamData}/></Suspense>
             </Tab>
-            <Tab title={'Recordings'} eventKey={'recordings'} className={'p-2 border border-top-0'} mountOnEnter unmountOnExit>
+            <Tab title={'Recordings'} eventKey={'recordings'} className={'p-2 border border-top-0'} mountOnEnter>
               <Suspense><LivestreamMediaList livestreamData={livestreamData}/></Suspense>
             </Tab>
           </Tabs>
@@ -84,7 +84,7 @@ export default function LivestreamPanel({data, livestreamId, menuItems}) {
                     <Form.Label column={'sm'} htmlFor={'IVSIngestEndpoint'}>Secure Ingest URL</Form.Label>
                     <Col xs={8} className={'d-flex justify-content-start align-items-center'}>
                       <Form.Control
-                        name={'IVSIngestEndpoint'}
+                        id={'IVSIngestEndpoint'}
                         value={`rtmps://${livestreamData.IVSIngestEndpoint}:443/app/`}
                         disabled={true}
                         size={'sm'}
@@ -106,7 +106,7 @@ export default function LivestreamPanel({data, livestreamId, menuItems}) {
                     <Form.Label column={'sm'} htmlFor={'IVSStreamKey'}>Secure Stream Key</Form.Label>
                     <Col xs={8} className={'d-flex justify-content-start align-items-center'}>
                       <Form.Control
-                        name={'IVSStreamKey'}
+                        id={'IVSStreamKey'}
                         value={livestreamData.IVSStreamKey}
                         disabled={true}
                         size={'sm'}
@@ -128,7 +128,7 @@ export default function LivestreamPanel({data, livestreamId, menuItems}) {
                     <Form.Label column={'sm'} htmlFor={'NonSecureIVSIngestEndpoint'}>Non-Secure Ingest URL</Form.Label>
                     <Col xs={8} className={'d-flex justify-content-start align-items-center'}>
                       <Form.Control
-                        name={'NonSecureIVSIngestEndpoint'}
+                        id={'NonSecureIVSIngestEndpoint'}
                         value={`rtmp://${livestreamData.IVSIngestEndpoint}/app/`}
                         disabled={true}
                         size={'sm'}

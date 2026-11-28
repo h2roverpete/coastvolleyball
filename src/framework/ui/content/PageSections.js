@@ -49,7 +49,7 @@ export default function PageSections({children}) {
           </Fragment>))}
           {children}
         </>) :
-        <div className="PageLoading">
+        <div className="PageLoading PageSection">
           <Spinner/>
         </div>}
     </>}

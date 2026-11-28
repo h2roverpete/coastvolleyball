@@ -126,6 +126,8 @@ export default function UserFields({data, siteId, onCancel, onDelete, onUpdate, 
           <Form.Control
             size={size}
             name={'UserName'}
+            id={'UserName'}
+            autoComplete={'username'}
             isValid={formData.isTouched('UserName') && formData.edits.UserName?.length > 0}
             isInvalid={formData.isTouched('UserName') && !(formData.edits.UserName?.length > 0)}
             value={formData.edits?.UserName || ''}
@@ -146,6 +148,7 @@ export default function UserFields({data, siteId, onCancel, onDelete, onUpdate, 
           <Form.Control
             size={size}
             name={'UserEmail'}
+            id={'UserEmail'}
             isValid={formData.isTouched('UserEmail') && isValidEmail(formData.edits.UserEmail)}
             isInvalid={formData.isTouched('UserEmail') && !isValidEmail(formData.edits.UserEmail)}
             value={formData.edits?.UserEmail || ''}
@@ -221,6 +224,7 @@ export default function UserFields({data, siteId, onCancel, onDelete, onUpdate, 
               <Form.Select
                 size={size}
                 name={'SiteID'}
+                id={'SiteID'}
                 value={formData.edits?.SiteID || 0}
                 onChange={(e) => formData.onDataChanged({name: 'SiteID', value: parseInt(e.target.value)})}
               >
@@ -247,6 +251,7 @@ export default function UserFields({data, siteId, onCancel, onDelete, onUpdate, 
               <Form.Select
                 size={size}
                 name={`${entry[0]}Permission`}
+                id={`${entry[0]}Permission`}
                 value={formData.edits?.[`${entry[0]}Permission`] || ''}
                 onChange={(e) => formData.onDataChanged({name: `${entry[0]}Permission`, value: e.target.value})}
               >

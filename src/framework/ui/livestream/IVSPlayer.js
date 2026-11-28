@@ -40,9 +40,12 @@ export default function IVSPlayer({data, url, replayAvailable}) {
   }, [playerRef, streamInfo, url])
 
   const onStreamEnded = useCallback(() => {
-    // handle stream ended event
-    deletePlayer()
-    setStreamInfo(null);
+    // delay clearing the stream to allow server side status to change
+    setTimeout(() => {
+      // handle stream ended event
+      setStreamInfo(null);
+      deletePlayer();
+    }, 1000);
   }, []);
 
   const createPlayer = useCallback(() => {

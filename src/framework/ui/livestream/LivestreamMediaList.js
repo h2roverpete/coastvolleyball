@@ -1,6 +1,6 @@
-import React, {useCallback, useEffect, useMemo, useState} from "react";
+import React, {useCallback, useEffect, useMemo, useRef, useState} from "react";
 import {useRestApi} from "framework/api/RestApi";
-import {BsPencil, BsSortDown, BsSortUp, BsTrash3, BsXLg} from "react-icons/bs";
+import {BsBoxArrowUp, BsSortDown, BsSortUp, BsTrash3, BsXLg} from "react-icons/bs";
 import {
   Button,
   Modal,
@@ -43,7 +43,7 @@ export default function LivestreamMediaList({livestreamId, livestreamData, pageI
   const [livestream, setLivestream] = useState(/** @type LivestreamData */ null);
   const [livestreamSite, setLivestreamSite] = useState(/** @type SiteData */ null);
   const [loading, setLoading] = useState(false);
-  const [recordings, setRecordings] = useState(null);
+  const recordingsRef = useRef(null);
 
   const canEdit = hasPermission(Resource.LIVESTREAM, Permission.ADMIN);
   const canView = hasPermission(Resource.LIVESTREAM, Permission.BROADCAST);
@@ -89,12 +89,12 @@ export default function LivestreamMediaList({livestreamId, livestreamData, pageI
   }, [livestream, setLivestream, livestreamId, livestreamData, Livestreams, showErrorAlert]);
 
   useEffect(() => {
-    if (!listItems && canView && livestream) {
+    if (!listItems && canView && livestream && !loading) {
       setLoading(true);
       Livestreams.listLivestreamMedia(livestream.LivestreamID).then(result => {
         result = result.map(media => {
           // merge media and recording data
-          return {...media, ...matchRecording(media, recordings)};
+          return {...media, ...matchRecording(media)};
         });
         result = result.sort(sortFunction);
         setListItems(result);
@@ -105,22 +105,22 @@ export default function LivestreamMediaList({livestreamId, livestreamData, pageI
         }
       );
     }
-  }, [Livestreams, recordings, livestream, listItems, setListItems, canView, showErrorAlert]);
+  }, [Livestreams, livestream, loading, sortFunction, listItems, setListItems, canView, showErrorAlert]);
 
   useEffect(() => {
-    if (!recordings && livestream) {
+    if (!recordingsRef.current && livestream) {
       Livestreams.getLivestreamRecordings(livestream.LivestreamID).then((result) => {
-        setRecordings(result);
+        recordingsRef.current = result;
         if (listItems) {
           /** @type {[ListItemData]} */
           const items = listItems.map((listItem) => {
-            return {...listItem, ...matchRecording(listItem, result)}
+            return {...listItem, ...matchRecording(listItem)}
           })
           setListItems(items);
         }
       }).catch(err => showErrorAlert(`Error retrieving livestream recordings.`, err));
     }
-  }, [recordings, listItems, livestream, Livestreams, showErrorAlert, setRecordings, setListItems]);
+  }, [recordingsRef, listItems, livestream, Livestreams, showErrorAlert, setListItems]);
 
   useEffect(() => {
     if (listItems) {
@@ -142,28 +142,20 @@ export default function LivestreamMediaList({livestreamId, livestreamData, pageI
   function handleUpdate(newData) {
     // update list
     setEdit(null);
-    let updated = false;
     listItems.forEach((item, index) => {
       if (item.recordingId === newData.MediaRecordingID) {
         // update data
         listItems[index] = {...item, ...newData};
-        updated = true;
       }
     });
-    updated = false;
-    recordings.forEach((recording, index) => {
+    recordingsRef.current.forEach((recording, index) => {
       if (recording.LivestreamRecordingID === newData.LivestreamRecordingID) {
         // update data
-        recordings[index] = newData;
-        updated = true;
+        recordingsRef.current[index] = newData;
       }
     })
-    if (!updated) {
-      recordings.push(newData);
-    }
     listItems.sort(sortFunction);
     setListItems([...listItems]);
-    setRecordings([...recordings]);
   }
 
   function handleDelete(data) {
@@ -193,7 +185,7 @@ export default function LivestreamMediaList({livestreamId, livestreamData, pageI
           setDeleteMedia(null)
           setDeleting(false);
         }).catch(err => {
-          showErrorAlert(`Error deleting recording: ${err}`);
+          showErrorAlert(`Error deleting recording.`, err);
           setDeleting(false);
         })
       } else {
@@ -214,7 +206,7 @@ export default function LivestreamMediaList({livestreamId, livestreamData, pageI
    */
   function matchRecording(mediaData, recordingList) {
     if (!recordingList) {
-      recordingList = recordings;
+      recordingList = recordingsRef.current;
     }
     if (recordingList) {
       return recordingList.find(recording => recording.MediaRecordingID === mediaData.recordingId);
@@ -222,7 +214,7 @@ export default function LivestreamMediaList({livestreamId, livestreamData, pageI
   }
 
   return <>
-    {show && canView && <>
+    {show && canView && <div className={'d-flex flex-column w-100'} style={{aspectRatio: '16/9'}}>
       {loading ?
         <div className="PageLoading">
           <Spinner/>
@@ -280,13 +272,17 @@ export default function LivestreamMediaList({livestreamId, livestreamData, pageI
                 onClick={() => setView(item)}
                 className={'EditableRow'}
               >
-                <td className={'d-flex align-items-center position-relative ps-4'}>
+                <td
+                  className={'d-flex align-items-center position-relative'}
+                  style={{paddingLeft:'30px'}}
+                >
                   {canEdit &&
                     <OverlayTrigger
                       delay={{show: 1000, hide: 500}}
                       overlay={<Tooltip>Edit Recording</Tooltip>}
                     >
-                      <BsPencil
+                      <BsBoxArrowUp
+                        size={16}
                         className={'EditPencil position-absolute'}
                         style={{top: '50%', left: '5px', translate: '0 -50%'}}
                         onClick={(e) => {
@@ -308,6 +304,7 @@ export default function LivestreamMediaList({livestreamId, livestreamData, pageI
                       overlay={<Tooltip>Delete Media</Tooltip>}
                     >
                       <BsTrash3
+                        size={16}
                         className={'EditPencil me-2 position-absolute'}
                         style={{top: '50%', right: '5px', translate: '0 -50%'}}
                         onClick={(e) => {
@@ -345,6 +342,7 @@ export default function LivestreamMediaList({livestreamId, livestreamData, pageI
       <Modal show={edit !== null} onHide={() => setEdit(null)}>
         <ModalBody>
           <FormEditor>
+            <h5 className={'mb-3'}>Publish Settings</h5>
             <LivestreamRecordingFields
               livestreamId={livestream?.LivestreamID}
               siteData={livestreamSite}
@@ -381,6 +379,6 @@ export default function LivestreamMediaList({livestreamId, livestreamData, pageI
           </div>
         </ModalBody>
       </Modal>
-    </>}
+    </div>}
   </>;
 }

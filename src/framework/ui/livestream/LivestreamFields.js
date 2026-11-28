@@ -98,6 +98,7 @@ export default function LivestreamFields({data, livestreamId, siteId, onUpdate, 
       <Col>
         <Form.Control
           size={'sm'}
+          id={'LivestreamName'}
           name={'LivestreamName'}
           isValid={formData.isTouched('LivestreamName') && formData.edits.LivestreamName?.length > 0}
           isInvalid={formData.isTouched('LivestreamName') && !(formData.edits.LivestreamName?.length > 0)}
@@ -117,6 +118,7 @@ export default function LivestreamFields({data, livestreamId, siteId, onUpdate, 
       <Col>
         <Form.Select
           size={'sm'}
+          id={'SiteID'}
           name={'SiteID'}
           value={formData.edits?.SiteID || 0}
           onChange={(e) => formData.onDataChanged({name: 'SiteID', value: parseInt(e.target.value)})}

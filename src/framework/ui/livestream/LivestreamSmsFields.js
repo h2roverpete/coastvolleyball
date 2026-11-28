@@ -1,4 +1,4 @@
-import {Accordion, Col, Form, Row} from "react-bootstrap";
+import {Col, Form, Row} from "react-bootstrap";
 import CrudButtons from "../editor/CrudButtons";
 import {useEffect, useState} from "react";
 import {useRestApi} from "../../api/RestApi";
@@ -22,7 +22,7 @@ export default function LivestreamSmsFields({livestreamData}) {
         setSmsCampaigns(result);
       })
     }
-  }, [smsCampaigns, setSmsCampaigns, SMS]);
+  }, [siteData, smsCampaigns, setSmsCampaigns, SMS]);
 
   useEffect(() => {
     formData.setData(livestreamData);
@@ -47,6 +47,7 @@ export default function LivestreamSmsFields({livestreamData}) {
       <Col xs={8}>
         <Form.Select
           name={'SMSCampaignID'}
+          id={'SMSCampaignID'}
           value={formData?.edits.SMSCampaignID || 0}
           size={'sm'}
           onChange={(e) => formData.onDataChanged({name: 'SMSCampaignID', value: parseInt(e.target.value)})}
@@ -63,6 +64,7 @@ export default function LivestreamSmsFields({livestreamData}) {
       <Col xs={8}>
         <Form.Control
           name={'ViewingURL'}
+          id={'ViewingURL'}
           value={formData.edits?.ViewingURL || ''}
           size={'sm'}
           isValid={formData.edits?.ViewingURL && isValidUrl(formData.edits?.ViewingURL)}

@@ -9,7 +9,7 @@ import {
   Container,
   Spinner
 } from "react-bootstrap";
-import {useCallback, useEffect, useState} from "react";
+import {Fragment, useCallback, useEffect, useState} from "react";
 import {Permission, Resource} from "../../auth/Permissions";
 import {useAuth} from "../../auth/AuthProvider";
 import {useRestApi} from "../../api/RestApi";
@@ -152,6 +152,7 @@ export default function GuestManagement({guestBookId, data}) {
           <Form.Control
             type="search"
             name={"SearchText"}
+            id={"SearchText"}
             size="sm"
             value={searchText}
             placeholder={'(all guests)'}
@@ -263,13 +264,13 @@ export default function GuestManagement({guestBookId, data}) {
             >
               {guestData && guestBookData && (<Container>
                 {guestData.Feedback.length > 0 ? (<>
-                  {guestData.Feedback.map((feedbackData, index) => (<>
+                  {guestData.Feedback.map((feedbackData, index) => (<Fragment key={index}>
                     {index > 0 && (<Row className={"mt-4 mb-4"}
                                         style={{height: '1px', backgroundColor: 'var(--bs-border-color)'}}></Row>)}
                     <Row className={"mb-4"}>Date: {new Date(guestData.Created).toLocaleDateString()}</Row>
                     <Row
                       dangerouslySetInnerHTML={{__html: getFeedbackText(guestData, guestBookData, feedbackData).replaceAll('\n', '<br/>')}}/>
-                  </>))}
+                  </Fragment>))}
                 </>) : (<>
                   <Row className={"mb-4"}>Date: {new Date(guestData.Created).toLocaleDateString()}</Row>
                   <Row

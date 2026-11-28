@@ -130,6 +130,7 @@ export default function GalleryFields({data, galleryId, siteId, onCancel, onUpda
       <Col>
         <Form.Check
           checked={formData.edits?.RandomizeOrder === true}
+          id={'RandomizeOrder'}
           label="Randomize display order"
           onChange={(e) => formData.onDataChanged({name: 'RandomizeOrder', value: e.target.checked})}
         />

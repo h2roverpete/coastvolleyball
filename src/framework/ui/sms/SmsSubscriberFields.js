@@ -72,6 +72,7 @@ export default function SmsSubscriberFields({subscriber, onUpdate, onDelete, onC
       <Col sm={7}>
         <Form.Control
           id={'SubscriberName'}
+          name={'SubscriberName'}
           size={'sm'}
           isValid={formData.isTouched('SubscriberName') && formData.edits.SubscriberName?.length > 0}
           isInvalid={formData.isTouched('SubscriberName') && !(formData.edits.SubscriberName?.length > 0)}
@@ -108,18 +109,17 @@ export default function SmsSubscriberFields({subscriber, onUpdate, onDelete, onC
       <Col sm={7}>
         <EmailField
           name={'SubscriberEmail'}
+          id={'SubscriberEmail'}
           size={'sm'}
           value={formData.edits?.SubscriberEmail || ''}
         />
       </Col>
     </Row>
     <Row className={'mt-2'}>
-      <Form.Label
-        column={'sm'}
+      <Col
         sm={labelCols}
       >
-
-      </Form.Label>
+      </Col>
       <Col sm={7}>
         <Form.Check
           id={'Unsubscribed'}

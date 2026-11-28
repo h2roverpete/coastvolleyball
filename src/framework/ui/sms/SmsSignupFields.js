@@ -123,6 +123,7 @@ export default function SmsSignupFields({campaign, smsCampaignId, onSubmit, extr
           <Col sm={7}>
             <Form.Control
               id={'SubscriberName'}
+              name={'SubscriberName'}
               isValid={formData.isTouched('SubscriberName') && formData.edits.SubscriberName?.length > 0}
               isInvalid={formData.isTouched('SubscriberName') && !(formData.edits.SubscriberName?.length > 0)}
               value={formData.edits?.SubscriberName || ''}
@@ -147,6 +148,7 @@ export default function SmsSignupFields({campaign, smsCampaignId, onSubmit, extr
                 label={'Text Message'}
                 value={'text'}
                 id={'NotificationMethod'}
+                name={'NotificationMethod'}
                 onChange={(e) => {
                   formData.onDataChanged({name: 'NotificationMethod', value: e.target.value})
                 }}
@@ -159,6 +161,7 @@ export default function SmsSignupFields({campaign, smsCampaignId, onSubmit, extr
                 label={'Email'}
                 value={'email'}
                 id={'NotificationMethod'}
+                name={'NotificationMethod'}
                 onChange={(e) => {
                   formData.onDataChanged({name: 'NotificationMethod', value: e.target.value})
                 }}
@@ -181,8 +184,8 @@ export default function SmsSignupFields({campaign, smsCampaignId, onSubmit, extr
               </Form.Label>
               <Col sm={7}>
                 <PhoneNumberField
-                  name={'SubscriberMobileNumber'}
                   id={'SubscriberMobileNumber'}
+                  name={'SubscriberMobileNumber'}
                   value={formData.edits?.SubscriberMobileNumber || ''}
                   onChange={(data) => formData.onDataChanged(data)}
                 />
@@ -193,6 +196,7 @@ export default function SmsSignupFields({campaign, smsCampaignId, onSubmit, extr
                 <Form.Check
                   type={'checkbox'}
                   role={'button'}
+                  id={`AcceptAgreement`}
                   name={`AcceptAgreement`}
                   checked={formData.edits?.AcceptAgreement || 0}
                   onChange={(e) => formData.onDataChanged({name: 'AcceptAgreement', value: e.target.checked})}
@@ -208,6 +212,7 @@ export default function SmsSignupFields({campaign, smsCampaignId, onSubmit, extr
                   <Form.Check
                     type={'checkbox'}
                     role={'button'}
+                    id={`AcceptTermsAndConditions`}
                     name={`AcceptTermsAndConditions`}
                     checked={formData.edits?.AcceptTermsAndConditions || 0}
                     onChange={(e) => formData.onDataChanged({
