@@ -1,5 +1,5 @@
 /* outer page swipe container, fixed height, flex width up to page width */
-div.swiper {
+div.swiper.PageSwiper {
   width: 100vw;
   max-width: var(--page-max-width);
   flex: 1;

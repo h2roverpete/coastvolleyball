@@ -1,6 +1,6 @@
 import {Swiper, SwiperSlide, useSwiper} from "swiper/react";
 import {Autoplay, Virtual} from "swiper/modules";
-import React, {useLayoutEffect, useRef, useState} from "react";
+import React, {useEffect, useLayoutEffect, useRef, useState} from "react";
 import {BsChevronLeft, BsChevronRight, BsFullscreen, BsFullscreenExit, BsPause, BsPlay} from "react-icons/bs";
 import {createPortal} from 'react-dom';
 import 'swiper/css';
@@ -10,7 +10,7 @@ export default function Gallery({gallerySite, galleryPhotos, onSlide}) {
   // states
   const [isFullscreen, setFullscreen] = useState(false);
   const [isPlaying, setPlaying] = useState(false);
-  const supportsFullscreen = document.fullscreenEnabled;
+  const [swiper, setSwiper] = useState(null);
 
   // refs
   const galleryFrameRef = useRef(null);
@@ -22,6 +22,8 @@ export default function Gallery({gallerySite, galleryPhotos, onSlide}) {
     element.classList.add('GalleryFrame');
     return element;
   });
+
+  const supportsFullscreen = document.fullscreenEnabled;
 
   useLayoutEffect(() => {
     // manage fullscreen mode
@@ -41,11 +43,11 @@ export default function Gallery({gallerySite, galleryPhotos, onSlide}) {
         }
       };
     }
-  }, [galleryFrameRef, isFullscreen, portalHost]);
+  }, [galleryFrameRef, isFullscreen, portalHost, supportsFullscreen]);
 
   async function requestFullscreen() {
     if (supportsFullscreen) {
-      await swiperRef.current.requestFullscreen();
+      await portalHost.requestFullscreen();
       // let event listener handle fullscreen flag
     } else {
       portalHost.classList.add('GalleryFullscreen');
@@ -67,78 +69,44 @@ export default function Gallery({gallerySite, galleryPhotos, onSlide}) {
     }
   }
 
-  if (document.fullscreenEnabled) {
-    // when fullscreen is supported, keep flag in sync with actual state
-    document.addEventListener('fullscreenchange', onFullscreenChange);
+  useEffect(() => {
+    if (document.fullscreenEnabled) {
+      // when fullscreen is supported, keep flag in sync with actual state
+      document.addEventListener('fullscreenchange', onFullscreenChange);
 
-    function onFullscreenChange() {
-      setFullscreen(document.fullscreenElement !== null);
+      function onFullscreenChange() {
+        setFullscreen(document.fullscreenElement !== null);
+      }
     }
+  }, []);
+
+  function handleSwiper(s) {
+    s.autoplay.stop(); // make autoplay initially paused
+    setSwiper(s);
   }
 
-  function GalleryNavigation() {
-    const swiper = useSwiper();
+  function handleSlideChange(s) {
+    setSwiper(s);
+    onSlide?.(s);
+  }
 
-    function togglePlayback() {
-      if (isPlaying) {
-        swiper.autoplay.stop();
-      } else {
-        swiper.slideNext();
-        swiper.autoplay.start();
-      }
+  function togglePlayback() {
+    if (isPlaying) {
+      swiper.autoplay.stop();
+    } else {
+      swiper.slideNext();
+      swiper.autoplay.start();
     }
-
-    return <div className="GalleryNavigation">
-      <BsChevronLeft
-        visibility={isPlaying ? 'hidden' : swiper.isBeginning ? 'hidden' : 'visible'}
-        role={'button'}
-        className={'GalleryArrow GalleryArrowLeft'}
-        onClick={() => swiper.slidePrev()}
-      />
-      <BsChevronRight
-        visibility={isPlaying ? 'hidden' : swiper.isEnd ? 'hidden' : 'visible'}
-        role={'button'}
-        className={'GalleryArrow GalleryArrowRight'}
-        onClick={() => swiper.slideNext()}
-      />
-      {isPlaying ?
-        <BsPause
-          className={'GalleryArrow GalleryPause'}
-          role={'button'}
-          onClick={togglePlayback}
-        />
-        :
-        <BsPlay
-          className={'GalleryArrow GalleryPlay'}
-          role={'button'}
-          onClick={togglePlayback}
-        />
-      }
-      {
-        isFullscreen ?
-          <BsFullscreenExit
-            className={'GalleryArrow GalleryFullscreen'}
-            role={'button'}
-            onClick={exitFullscreen}
-          />
-          :
-          <BsFullscreen
-            className={'GalleryArrow GalleryFullscreen'}
-            role={'button'}
-            onClick={requestFullscreen}
-          />
-      }
-    </div>
   }
 
   return <>
     <div ref={galleryFrameRef}/>
     {portalHost &&
-      createPortal(
+      createPortal(<>
         <Swiper
           modules={[Virtual, Autoplay]}
           speed={600}
-          onSlideChange={onSlide}
+          onSlideChange={handleSlideChange}
           slidesPerView={1}
           virtual={{
             enabled: true,
@@ -151,9 +119,7 @@ export default function Gallery({gallerySite, galleryPhotos, onSlide}) {
             delay: 3000,
             loop: true,
           }}
-          onSwiper={(s) => {
-            s.autoplay.stop(); // make autoplay initially paused
-          }}
+          onSwiper={handleSwiper}
           onAutoplayStart={() => setPlaying(true)}
           onAutoplayStop={() => setPlaying(false)}
         >
@@ -166,9 +132,47 @@ export default function Gallery({gallerySite, galleryPhotos, onSlide}) {
               />
             </SwiperSlide>
           )}
-          <GalleryNavigation/>
         </Swiper>
-        , portalHost)
+        <BsChevronLeft
+          visibility={isPlaying ? 'hidden' : swiper?.isBeginning ? 'hidden' : 'visible'}
+          role={'button'}
+          className={'GalleryNavigationControl GalleryArrowLeft'}
+          onClick={() => swiper.slidePrev()}
+        />
+        <BsChevronRight
+          visibility={isPlaying ? 'hidden' : swiper?.isEnd ? 'hidden' : 'visible'}
+          role={'button'}
+          className={'GalleryNavigationControl GalleryArrowRight'}
+          onClick={() => swiper.slideNext()}
+        />
+        {isPlaying ?
+          <BsPause
+            className={'GalleryNavigationControl GalleryPause'}
+            role={'button'}
+            onClick={togglePlayback}
+          />
+          :
+          <BsPlay
+            className={'GalleryNavigationControl GalleryPlay'}
+            role={'button'}
+            onClick={togglePlayback}
+          />
+        }
+        {
+          isFullscreen ?
+            <BsFullscreenExit
+              className={'GalleryNavigationControl GalleryFullscreen'}
+              role={'button'}
+              onClick={exitFullscreen}
+            />
+            :
+            <BsFullscreen
+              className={'GalleryNavigationControl GalleryFullscreen'}
+              role={'button'}
+              onClick={requestFullscreen}
+            />
+        }
+      </>, portalHost)
     }
   </>
 }

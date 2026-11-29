@@ -68,6 +68,7 @@ export default function PageSwiper({children}) {
         margin: 0,
       }}
       virtual
+      className="PageSwiper"
     >
       <>
         {swipePages?.map((page, index) =>

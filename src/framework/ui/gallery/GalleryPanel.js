@@ -73,7 +73,6 @@ export default function GalleryPanel({galleryId, galleryData, onUpdate, onDelete
   useEffect(() => {
     if (galleryConfig && !galleryPhotos) {
       Galleries.getPhotos(galleryConfig.GalleryID).then((data) => {
-        console.debug(`Loaded ${data.length} photos for gallery ${galleryId}.`);
         if (galleryConfig?.RandomizeOrder) {
           data.sort(() => Math.random() - 0.5);
         }
