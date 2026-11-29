@@ -129,7 +129,7 @@ export default function LivestreamRecordingList({livestreamId, onView, onListLoa
             onClick={() => handleView(item)}
             className={`EditableRow position-relative${item.LivestreamRecordingID === view?.LivestreamRecordingID ? ' table-primary' : ''}`}
           >
-            <td className="ps-4">
+            <td className="ps-4 position-relative">
               {item.LivestreamRecordingID === view?.LivestreamRecordingID ?
                 <BsPause
                   size={24}
