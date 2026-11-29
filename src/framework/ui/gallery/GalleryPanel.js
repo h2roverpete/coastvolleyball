@@ -35,6 +35,7 @@ export default function GalleryPanel({galleryId, galleryData, onUpdate, onDelete
   const [galleryPhotos, setGalleryPhotos] = useState(/**@type [{PhotoData}]*/ null);
   const [currentPhoto, setCurrentPhoto] = useState(null);
   const [gallerySite, setGallerySite] = useState(null);
+  const [isLoading, setIsLoading] = useState(null);
 
   const [canEdit, setCanEdit] = useState(false);
   const [canAddPhotos, setCanAddPhotos] = useState(false);
@@ -71,7 +72,8 @@ export default function GalleryPanel({galleryId, galleryData, onUpdate, onDelete
   }, [galleryId, Sites, galleryData, setGalleryConfig, showErrorAlert, Galleries]);
 
   useEffect(() => {
-    if (galleryConfig && !galleryPhotos) {
+    if (galleryConfig && !galleryPhotos && !isLoading) {
+      setIsLoading(true);
       Galleries.getPhotos(galleryConfig.GalleryID).then((data) => {
         if (galleryConfig?.RandomizeOrder) {
           data.sort(() => Math.random() - 0.5);
@@ -80,8 +82,10 @@ export default function GalleryPanel({galleryId, galleryData, onUpdate, onDelete
           setCurrentPhoto(data[0]);
         }
         setGalleryPhotos(data);
+        setIsLoading(false);
       }).catch(error => {
         showErrorAlert(`Error loading photos for gallery ${galleryId}: ${error}`);
+        setIsLoading(false);
       })
     }
   }, [galleryConfig, galleryId, showErrorAlert, Galleries, galleryPhotos]);

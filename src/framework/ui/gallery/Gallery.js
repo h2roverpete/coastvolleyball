@@ -101,7 +101,7 @@ export default function Gallery({gallerySite, galleryPhotos, onSlide}) {
 
   return <>
     <div ref={galleryFrameRef}/>
-    {portalHost &&
+    {portalHost && galleryPhotos?.length > 0 &&
       createPortal(<>
         <Swiper
           modules={[Virtual, Autoplay]}
