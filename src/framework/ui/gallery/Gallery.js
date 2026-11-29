@@ -100,7 +100,7 @@ export default function Gallery({gallerySite, galleryPhotos, onPhotoChanged}) {
   }
 
   return <>
-    <div ref={galleryFrameRef}/>
+    <div ref={galleryFrameRef} className="mt-3"/>
     {portalHost && galleryPhotos?.length > 0 &&
       createPortal(<>
         <Swiper
@@ -123,7 +123,7 @@ export default function Gallery({gallerySite, galleryPhotos, onPhotoChanged}) {
           onAutoplayStart={() => setPlaying(true)}
           onAutoplayStop={() => setPlaying(false)}
         >
-          {galleryPhotos?.map((photo, index) =>
+          {gallerySite && galleryPhotos?.map((photo, index) =>
             <SwiperSlide key={photo.PhotoID} virtualIndex={index} className="GallerySlide">
               <img
                 className={'GalleryPhoto'}

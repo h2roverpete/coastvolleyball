@@ -1,5 +1,4 @@
 import React, {useEffect, useRef, useState} from "react";
-import "react-image-gallery/styles/image-gallery.css";
 import {useRestApi} from "../../api/RestApi";
 import './Gallery.css';
 import {useSiteContext} from "../content/Site";
