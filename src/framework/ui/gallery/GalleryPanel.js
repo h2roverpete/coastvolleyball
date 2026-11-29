@@ -33,9 +33,9 @@ export default function GalleryPanel({galleryId, galleryData, onUpdate, onDelete
   // states
   const [galleryConfig, setGalleryConfig] = useState(/** @type {GalleryData}*/null);
   const [galleryPhotos, setGalleryPhotos] = useState(/**@type [{PhotoData}]*/ null);
-  const [currentPhoto, setCurrentPhoto] = useState(null);
-  const [gallerySite, setGallerySite] = useState(null);
-  const [isLoading, setIsLoading] = useState(null);
+  const [currentPhoto, setCurrentPhoto] = useState(/**@type {PhotoData}*/null);
+  const [gallerySite, setGallerySite] = useState(/** @type {SiteData}*/null);
+  const [isLoading, setIsLoading] = useState(false);
 
   const [canEdit, setCanEdit] = useState(false);
   const [canAddPhotos, setCanAddPhotos] = useState(false);
@@ -84,7 +84,7 @@ export default function GalleryPanel({galleryId, galleryData, onUpdate, onDelete
         setGalleryPhotos(data);
         setIsLoading(false);
       }).catch(error => {
-        showErrorAlert(`Error loading photos for gallery ${galleryId}: ${error}`);
+        showErrorAlert(`Error loading photos.`, error);
         setIsLoading(false);
       })
     }
@@ -156,32 +156,8 @@ export default function GalleryPanel({galleryId, galleryData, onUpdate, onDelete
     showErrorAlert(error);
   }
 
-  useEffect(() => {
-    // keep current photo in sync with gallery display
-    console.debug(`Checking current photo.`);
-    if (!currentPhoto && galleryPhotos?.length > 0) {
-      console.debug(`Setting current photo to first.`);
-      setCurrentPhoto(galleryPhotos[0]);
-    } else if (currentPhoto && galleryPhotos?.length === 0) {
-      console.debug(`Setting current photo to null.`);
-      setCurrentPhoto(null);
-    } else if (currentPhoto && galleryPhotos.length > 0) {
-      const index = galleryRef.current?.getCurrentIndex();
-      if (index >= 0 && currentPhoto.PhotoID !== galleryPhotos[index].PhotoID) {
-        for (let i = 0; i < galleryPhotos.length; i++) {
-          if (galleryPhotos[i].PhotoID === currentPhoto.PhotoID) {
-            console.debug(`Sliding to current photo.`);
-            galleryRef.current?.slideToIndex(i)
-          }
-        }
-      }
-    }
-  }, [galleryPhotos, currentPhoto]);
-
-  const galleryRef = useRef(null);
-
-  function onSlide(swiper) {
-    setCurrentPhoto(swiper.realIndex);
+  function handlePhotoChanged(photo) {
+    setCurrentPhoto(photo);
   }
 
   function onDeletePhoto() {
@@ -254,7 +230,7 @@ export default function GalleryPanel({galleryId, galleryData, onUpdate, onDelete
         e.stopPropagation()
       }}
     >
-      <Gallery gallerySite={gallerySite} galleryPhotos={galleryPhotos} onSlide={onSlide}/>
+      <Gallery gallerySite={gallerySite} galleryPhotos={galleryPhotos} onPhotoChanged={handlePhotoChanged}/>
       {canAddPhotos && (<>
         {galleryPhotos && galleryPhotos.length === 0 && (
           <div className={'Editor EmptyElement'} style={{height: '200px'}}>(Empty Gallery)</div>
@@ -267,7 +243,7 @@ export default function GalleryPanel({galleryId, galleryData, onUpdate, onDelete
           multiple={true}
         />
         <div
-          className="EditGalleryPhoto Editor dropdown"
+          className="EditGalleryPhoto Editor dropdown m-1"
           hidden={supportsHover}
           ref={buttonRef}
         >

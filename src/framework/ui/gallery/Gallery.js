@@ -1,11 +1,11 @@
-import {Swiper, SwiperSlide, useSwiper} from "swiper/react";
+import {Swiper, SwiperSlide} from "swiper/react";
 import {Autoplay, Virtual} from "swiper/modules";
 import React, {useEffect, useLayoutEffect, useRef, useState} from "react";
 import {BsChevronLeft, BsChevronRight, BsFullscreen, BsFullscreenExit, BsPause, BsPlay} from "react-icons/bs";
 import {createPortal} from 'react-dom';
 import 'swiper/css';
 
-export default function Gallery({gallerySite, galleryPhotos, onSlide}) {
+export default function Gallery({gallerySite, galleryPhotos, onPhotoChanged}) {
 
   // states
   const [isFullscreen, setFullscreen] = useState(false);
@@ -87,7 +87,7 @@ export default function Gallery({gallerySite, galleryPhotos, onSlide}) {
 
   function handleSlideChange(s) {
     setSwiper(s);
-    onSlide?.(s);
+    onPhotoChanged?.(galleryPhotos[s.realIndex]);
   }
 
   function togglePlayback() {

@@ -10,6 +10,7 @@ div.GalleryFrame {
   aspect-ratio: 1/1;
   overflow: hidden;
   display: flex;
+  isolation: isolate;
 }
 
 div.GallerySwiper {
