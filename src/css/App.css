@@ -4,14 +4,13 @@
  */
 
 :root {
-  --navbar-height: 60px; /* height of navigation bar, for positioning scrollable page content below */
+  --navbar-height: 50px; /* height of navigation bar, for positioning scrollable page content below */
   --page-max-width: 768px; /* variable for max width of page content and navigation */
   --breadcrumb-delimiter: "»"; /* Inserted between navigation levels in breadcrumb display */
   --page-background-color: var(--bs-body-bg); /* page content background */
 }
 
 nav.NavBar {
-  height:50px;
   box-shadow: 0 3px 3px #00000044;
 }
 
@@ -23,10 +22,6 @@ img.NavBarBrandIcon {
 .NavBarBrandIcon {
   width: 30px !important;
   height: 30px !important;
-}
-
-div.Page {
-  padding-top:50px !important;
 }
 
 ol.breadcrumb {
