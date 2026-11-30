@@ -57,8 +57,7 @@ const fullscreenConfigs = [
     enabled: 'msFullscreenEnabled'
   },
 ];
-const currentConfig = fullscreenConfigs.find((config) => document[config.enabled]);
-const supportsFullscreen = currentConfig !== null;
+const fullscreenConfig = fullscreenConfigs.find((config) => document[config.enabled]);
 
 /**
  * Class for making content that can fill the screen.
@@ -114,7 +113,7 @@ export default function Fullscreen({className, children, onPortalHost, onApi, on
 
   useLayoutEffect(() => {
     // manage fullscreen mode
-    if (supportsFullscreen) {
+    if (fullscreenConfig !== null) {
       if (containerRef.current && portalHost.parentNode !== containerRef.current) {
         // only set initial parent, native fullscreen handles the rest
         containerRef.current?.appendChild(portalHost);
@@ -133,8 +132,8 @@ export default function Fullscreen({className, children, onPortalHost, onApi, on
   }, [containerRef, isFullscreen, portalHost]);
 
   const requestFullscreen = useCallback(async () => {
-    if (supportsFullscreen) {
-      await portalHost[currentConfig.requestFunction]();
+    if (fullscreenConfig) {
+      await portalHost[fullscreenConfig.requestFunction]();
       // let event listener handle fullscreen flag
     } else {
       portalHost.classList.add('GalleryFullscreen');
@@ -145,9 +144,9 @@ export default function Fullscreen({className, children, onPortalHost, onApi, on
   }, [portalHost, setFullscreen, onFullscreenChange]);
 
   const exitFullscreen = useCallback(async () => {
-    if (supportsFullscreen) {
-      if (document[currentConfig.element]) {
-        await document[currentConfig.exitFunction](portalHost);
+    if (fullscreenConfig) {
+      if (document[fullscreenConfig.element]) {
+        await document[fullscreenConfig.exitFunction](portalHost);
         // let event listener handle fullscreen flag
       }
     } else {
@@ -170,16 +169,16 @@ export default function Fullscreen({className, children, onPortalHost, onApi, on
   const handleFullscreenChange = useCallback(() => {
     // respond to a native fullscreen change event
     // timing doesn't work properly if this is wrapped in useCallback()
-    setFullscreen(document[currentConfig.element] !== null);
-    onFullscreenChange?.(document[currentConfig.element] !== null);
+    setFullscreen(document[fullscreenConfig.element] !== null);
+    onFullscreenChange?.(document[fullscreenConfig.element] !== null);
   }, [setFullscreen, onFullscreenChange]);
 
   useEffect(() => {
-    if (supportsFullscreen && currentConfig) {
+    if (fullscreenConfig) {
       // when fullscreen is supported, keep flag in sync with actual state
-      document.addEventListener(currentConfig.event, handleFullscreenChange);
+      document.addEventListener(fullscreenConfig.event, handleFullscreenChange);
       return () => {
-        document.removeEventListener(currentConfig.event, handleFullscreenChange);
+        document.removeEventListener(fullscreenConfig.event, handleFullscreenChange);
       }
     }
   }, [handleFullscreenChange]);

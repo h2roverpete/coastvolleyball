@@ -66,8 +66,8 @@ svg.GalleryFullscreen {
   position: absolute;
   bottom: 0;
   right: 0;
-  margin: 10px;
-  height: calc(20px + 0.5dvw);
+  padding: 15px;
+  height: calc(50px + 0.5dvw);
   width: auto;
 }
 
@@ -75,8 +75,8 @@ svg.GalleryPlay {
   position: absolute;
   bottom: 0;
   left: 0;
-  margin: 5px;
-  height: calc(30px + 0.5dvw);
+  padding: 10px;
+  height: calc(50px + 0.5dvw);
   width: auto;
 }
 
@@ -84,8 +84,8 @@ svg.GalleryPause {
   position: absolute;
   bottom: 0;
   left: 0;
-  margin: 5px;
-  height: calc(25px + 1dvw);
+  padding: 10px;
+  height: calc(50px + 1dvw);
   width: auto;
 }
 
