@@ -5,6 +5,8 @@ import {Button, Form} from "react-bootstrap";
 import {BsFullscreen, BsFullscreenExit, BsPower} from "react-icons/bs";
 import './IVSBroadcaster.css';
 import {RTCMonitor} from "./RTCMonitor";
+import Fullscreen from "../../util/Fullscreen";
+import {createPortal} from "react-dom";
 
 /**
  *
@@ -21,13 +23,13 @@ export default function IVSBroadcaster({data}) {
   const canvasRef = useRef(null);
   const clientRef = useRef(null);
   const mediaStreamRef = useRef(null);
-  const displayRef = useRef(null);
 
   // UI states
   const [isOn, setIsOn] = useState(false);
   const [isStreaming, setIsStreaming] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [isFullscreen, setFullscreen] = useState(false);
+  const [fullscreenApi, setFullscreenApi] = useState(/** @type FullscreenApi */ null);
+  const [portalHost, setPortalHost] = useState(/** @type HTMLDivElement */ null);
 
   // source and setting states
   const [videoSources, setVideoSources] = useState(/** @type [MediaDeviceInfo] */ null);
@@ -347,43 +349,6 @@ export default function IVSBroadcaster({data}) {
     }
   }
 
-  /**
-   * Request full screen mode if available, otherwise use "pseudo-fullscreen" CSS.
-   *
-   * @returns {Promise<void>}
-   */
-  async function requestFullscreen() {
-    if (displayRef.current.requestFullscreen) {
-      await displayRef.current.requestFullscreen();
-    } else {
-      displayRef.current.classList.add('pseudo-fullscreen');
-      setFullscreen(true)
-    }
-  }
-
-  /**
-   * Exit full screen mode or cancel "pseudo-fullscreen" CSS.
-   *
-   * @returns {Promise<void>}
-   */
-  async function exitFullscreen() {
-    if (document.exitFullscreen) {
-      await document.exitFullscreen();
-    } else {
-      displayRef.current.classList.remove('pseudo-fullscreen');
-      setFullscreen(false);
-    }
-  }
-
-  /**
-   * Listen for full screen mode changes and update state.
-   */
-  document.addEventListener("fullscreenchange", handleFullScreen);
-
-  function handleFullScreen() {
-    setFullscreen(!isFullscreen);
-  }
-
   async function handleOnOff() {
     if (isOn) {
       await disconnect();
@@ -394,12 +359,8 @@ export default function IVSBroadcaster({data}) {
     }
   }
 
-  return (
-    <div
-      className={'position-relative w-100 d-flex'}
-      ref={displayRef}
-      style={{backgroundColor: 'black', aspectRatio: '16 / 9'}}
-    >
+  return <Fullscreen onPortalHost={setPortalHost} onApi={setFullscreenApi} className={'IVSBroadcaster'}>
+    {portalHost && createPortal(<>
       <canvas
         ref={canvasRef}
         style={{
@@ -418,17 +379,17 @@ export default function IVSBroadcaster({data}) {
           <RTCMonitor isBroadcasting={isStreaming}/>
         </div>
       }
-      {isFullscreen ?
+      {fullscreenApi?.isFullscreen ?
         <BsFullscreenExit
           className={'m-3 position-absolute top-0 end-0'}
-          onClick={exitFullscreen}
+          onClick={fullscreenApi?.exitFullscreen}
           style={{color: 'white', cursor: 'pointer'}}
           size={20}
         />
         :
         <BsFullscreen
           className={'m-3 position-absolute top-0 end-0'}
-          onClick={requestFullscreen}
+          onClick={fullscreenApi?.requestFullscreen}
           style={{color: 'white', cursor: 'pointer'}}
           size={20}
         />
@@ -518,6 +479,6 @@ export default function IVSBroadcaster({data}) {
           </Button>
         }
       </div>
-    </div>
-  );
+    </>, portalHost)}
+  </Fullscreen>;
 }

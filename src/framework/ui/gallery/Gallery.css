@@ -31,6 +31,11 @@ div.GalleryNavigation {
   height: 100%;
 }
 
+svg.GalleryNavigationDisabled,
+div.GallerySwiper.Autoplay svg {
+  visibility: hidden;
+}
+
 svg.GalleryNavigationControl {
   color: white;
   filter: drop-shadow(2px 2px 1px black);

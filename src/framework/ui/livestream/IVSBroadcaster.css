@@ -1,9 +1,6 @@
-div.pseudo-fullscreen {
-  position: fixed !important;
-  inset: 0 !important;
-  width: 100dvw !important;
-  height: 100dvh !important;
-  aspect-ratio: unset !important;
-  z-index: 2147483647 !important;
-  background: #000;
+div.IVSBroadcaster {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16/9;
+  background-color: #000;
 }
