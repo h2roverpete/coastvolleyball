@@ -1,8 +1,9 @@
 import {Swiper, SwiperSlide} from "swiper/react";
-import {Autoplay, Navigation, Virtual} from "swiper/modules";
+import {Autoplay, EffectFade, Navigation, Virtual} from "swiper/modules";
 import React, {useState} from "react";
 import {BsChevronLeft, BsChevronRight, BsFullscreen, BsFullscreenExit, BsPause, BsPlay} from "react-icons/bs";
 import 'swiper/css';
+import 'swiper/css/effect-fade';
 import Fullscreen from "../../util/Fullscreen";
 import {createPortal} from "react-dom";
 
@@ -42,7 +43,11 @@ export default function Gallery({gallerySite, galleryPhotos, onPhotoChanged}) {
   >
     {portalHost && createPortal(<>
       <Swiper
-        modules={[Virtual, Autoplay, Navigation]}
+        modules={[Virtual, Autoplay, Navigation, EffectFade]}
+        effect="fade"
+        fadeEffect={{
+          crossFade: true
+        }}
         allowTouchMove={false}
         speed={600}
         onSlideChange={handleSlideChange}
