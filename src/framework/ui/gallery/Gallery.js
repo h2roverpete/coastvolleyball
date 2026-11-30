@@ -1,6 +1,6 @@
 import {Swiper, SwiperSlide} from "swiper/react";
 import {Autoplay, EffectFade, Navigation, Virtual} from "swiper/modules";
-import React, {useState} from "react";
+import React, {useCallback, useRef, useState} from "react";
 import {BsChevronLeft, BsChevronRight, BsFullscreen, BsFullscreenExit, BsPause, BsPlay} from "react-icons/bs";
 import 'swiper/css';
 import 'swiper/css/effect-fade';
@@ -11,35 +11,56 @@ export default function Gallery({gallerySite, galleryPhotos, onPhotoChanged}) {
 
   // states
   const [isPlaying, setPlaying] = useState(false);
-  const [swiper, setSwiper] = useState(null);
   const [fullscreenApi, setFullscreenApi] = useState(/** @type FullscreenApi */ null);
   const [portalHost, setPortalHost] = useState(/** @type HTMLDivElement */ null);
 
+  // refs
+  const swiperRef = useRef(null);
+
   function handleSwiper(s) {
+    // initial callback to set swiper
     s.autoplay.stop(); // make autoplay initially paused
-    setSwiper(s);
+    swiperRef.current = s;
   }
 
   function handleSlideChange(s) {
-    setSwiper(s);
+    // update current photo on slide changes
     onPhotoChanged?.(galleryPhotos[s.realIndex]);
   }
 
   function togglePlayback() {
     if (isPlaying) {
-      swiper.autoplay.stop();
+      swiperRef.current?.autoplay.stop();
       setPlaying(false);
     } else {
-      swiper.slideNext();
-      swiper.autoplay.start();
+      swiperRef.current?.slideNext();
+      swiperRef.current?.autoplay.start();
       setPlaying(true)
     }
   }
+
+  const handleFullscreenChange = useCallback((fullscreen) => {
+    // fix layout bugs on fullscreen transitions
+    setTimeout(() => {
+      // need to use setTimeout, requestAnimationFrame timing is too fast
+      if (swiperRef.current && !swiperRef.current.destroyed) {
+        console.debug(`Updating swiper on fullscreen change to ${fullscreen}.`);
+        // kick the layout by switching slides
+        if (swiperRef.current.slides.length > 1) {
+          const current = swiperRef.current.activeIndex;
+          const tempIndex = current === 0 ? 1 : current - 1;
+          swiperRef.current.slideTo(tempIndex, 0, false);
+          swiperRef.current.slideTo(current, 0, false);
+        }
+      }
+    }, 100);
+  }, [swiperRef]);
 
   return <Fullscreen
     onApi={setFullscreenApi}
     onPortalHost={setPortalHost}
     className={'GalleryFrame'}
+    onFullscreenChange={handleFullscreenChange}
   >
     {portalHost && createPortal(<>
       <Swiper
@@ -68,7 +89,9 @@ export default function Gallery({gallerySite, galleryPhotos, onPhotoChanged}) {
           loop: true,
         }}
         onSwiper={handleSwiper}
-        onUpdate={setSwiper}
+        observer={true}
+        observeParents={true}
+        observeSlideChildren={true}
       >
         {gallerySite && galleryPhotos?.map((photo, index) =>
           <SwiperSlide key={photo.PhotoID} virtualIndex={index} className="GallerySlide">
@@ -88,7 +111,7 @@ export default function Gallery({gallerySite, galleryPhotos, onPhotoChanged}) {
           className={'GalleryNavigationControl GalleryArrowRight'}
         />
       </Swiper>
-      {swiper?.autoplay.running ?
+      {swiperRef.current?.autoplay.running ?
         <BsPause
           className={'GalleryNavigationControl GalleryPause'}
           role={'button'}

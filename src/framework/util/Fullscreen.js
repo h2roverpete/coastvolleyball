@@ -1,4 +1,4 @@
-import {createContext, useContext, useEffect, useLayoutEffect, useRef, useState} from "react";
+import {createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState} from "react";
 
 /**
  * API for full screen context
@@ -11,6 +11,54 @@ import {createContext, useContext, useEffect, useLayoutEffect, useRef, useState}
  */
 
 export const FullscreenContext = createContext(/** @type {FullscreenApi} */{});
+
+/**
+ * @typedef FullscreenConfig
+ *
+ * @property {String} event
+ * @property {String} element
+ * @property {String} requestFunction
+ * @property {String} exitFunction
+ * @property {String} enabled
+ */
+
+/**
+ * Browser specific configurations for fullscreen.
+ *
+ * @type {[FullscreenConfig]}
+ */
+const fullscreenConfigs = [
+  { /* chrome */
+    event: 'fullscreenchange',
+    element: 'fullscreenElement',
+    requestFunction: 'requestFullscreen',
+    exitFunction: 'exitFullscreen',
+    enabled: 'fullscreenEnabled'
+  },
+  { /* webkit */
+    event: 'webkitfullscreenchange',
+    element: 'webkitFullscreenElement',
+    requestFunction: 'webkitRequestFullscreen',
+    exitFunction: 'webkitExitFullscreen',
+    enabled: 'webkitFullscreenEnabled'
+  },
+  { /* mozilla */
+    event: 'mozfullscreenchange',
+    element: 'mozFullscreenElement',
+    requestFunction: 'mozRequestFullscreen',
+    exitFunction: 'mozCancelFullScreen',
+    enabled: 'mozFullscreenEnabled'
+  },
+  { /* mozilla */
+    event: 'MSFullscreenChange',
+    element: 'msFullscreenElement',
+    requestFunction: 'msRequestFullscreen',
+    exitFunction: 'msExitFullscreen',
+    enabled: 'msFullscreenEnabled'
+  },
+];
+const currentConfig = fullscreenConfigs.find((config) => document[config.enabled]);
+const supportsFullscreen = currentConfig !== null;
 
 /**
  * Class for making content that can fill the screen.
@@ -40,11 +88,12 @@ export const FullscreenContext = createContext(/** @type {FullscreenApi} */{});
  * @param {ReactNode} children  Child elements.
  * @param {Dispatch<SetStateAction<HTMLDivElement>>} onPortalHost Pass in a state setter to receive the second param to createPortal().
  * @param {Dispatch<SetStateAction<FullscreenApi>>} onApi Pass in a state setter to receive the fullscreen API (same as the context provided by useFullscreenContext())
+ * @param {function(Boolean):void} [onFullscreenChange] Receive callbacks when fullscreen state changes.
  *
  * @returns {JSX.Element}
  * @constructor
  */
-export default function Fullscreen({className, children, onPortalHost, onApi}) {
+export default function Fullscreen({className, children, onPortalHost, onApi, onFullscreenChange}) {
 
   const [isFullscreen, setFullscreen] = useState(false);
   const containerRef = useRef(null);
@@ -61,9 +110,7 @@ export default function Fullscreen({className, children, onPortalHost, onApi}) {
   useEffect(() => {
     // update portal host when set
     onPortalHost?.(portalHost);
-  },[portalHost,onPortalHost]);
-
-  const supportsFullscreen = document.fullscreenEnabled;
+  }, [portalHost, onPortalHost]);
 
   useLayoutEffect(() => {
     // manage fullscreen mode
@@ -83,55 +130,66 @@ export default function Fullscreen({className, children, onPortalHost, onApi}) {
         }
       };
     }
-  }, [containerRef, isFullscreen, portalHost, supportsFullscreen]);
+  }, [containerRef, isFullscreen, portalHost]);
 
-  async function requestFullscreen() {
+  const requestFullscreen = useCallback(async () => {
     if (supportsFullscreen) {
-      await portalHost.requestFullscreen();
+      await portalHost[currentConfig.requestFunction]();
       // let event listener handle fullscreen flag
     } else {
       portalHost.classList.add('GalleryFullscreen');
       document.body.appendChild(portalHost);
       setFullscreen(true);
+      onFullscreenChange?.(true);
     }
-  }
+  }, [portalHost, setFullscreen, onFullscreenChange]);
 
-  async function exitFullscreen() {
+  const exitFullscreen = useCallback(async () => {
     if (supportsFullscreen) {
-      if (document.fullscreenElement) {
-        await document.exitFullscreen();
+      if (document[currentConfig.element]) {
+        await document[currentConfig.exitFunction](portalHost);
         // let event listener handle fullscreen flag
       }
     } else {
       portalHost.classList.remove('GalleryFullscreen');
       containerRef.current.appendChild(portalHost);
       setFullscreen(false);
+      onFullscreenChange?.(false);
     }
-  }
+  }, [portalHost, setFullscreen, onFullscreenChange]);
 
-  const fullscreenContext = {
-    isFullscreen: isFullscreen,
-    requestFullscreen: requestFullscreen,
-    exitFullscreen: exitFullscreen,
-  }
+
+  const fullscreenContext = useMemo(() => {
+    return {
+      isFullscreen: isFullscreen,
+      requestFullscreen: requestFullscreen,
+      exitFullscreen: exitFullscreen,
+    }
+  }, [isFullscreen, requestFullscreen, exitFullscreen]);
+
+  const handleFullscreenChange = useCallback(() => {
+    // respond to a native fullscreen change event
+    // timing doesn't work properly if this is wrapped in useCallback()
+    setFullscreen(document[currentConfig.element] !== null);
+    onFullscreenChange?.(document[currentConfig.element] !== null);
+  }, [setFullscreen, onFullscreenChange]);
 
   useEffect(() => {
-    if (document.fullscreenEnabled) {
+    if (supportsFullscreen && currentConfig) {
       // when fullscreen is supported, keep flag in sync with actual state
-      document.addEventListener('fullscreenchange', onFullscreenChange);
-
-      function onFullscreenChange() {
-        setFullscreen(document.fullscreenElement !== null);
+      document.addEventListener(currentConfig.event, handleFullscreenChange);
+      return () => {
+        document.removeEventListener(currentConfig.event, handleFullscreenChange);
       }
     }
-  }, []);
+  }, [handleFullscreenChange]);
 
   useEffect(() => {
     // refresh the api when fullscreen mode changes
     if (portalHost && onApi) {
       onApi(fullscreenContext);
     }
-  }, [portalHost, onApi, isFullscreen]);
+  }, [fullscreenContext, onApi, isFullscreen, portalHost]);
 
   return <FullscreenContext value={fullscreenContext}>
     <div ref={containerRef}/>
