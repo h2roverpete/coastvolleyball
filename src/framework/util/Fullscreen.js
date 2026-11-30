@@ -13,53 +13,6 @@ import {createContext, useCallback, useContext, useEffect, useLayoutEffect, useM
 export const FullscreenContext = createContext(/** @type {FullscreenApi} */{});
 
 /**
- * @typedef FullscreenConfig
- *
- * @property {String} event
- * @property {String} element
- * @property {String} requestFunction
- * @property {String} exitFunction
- * @property {String} enabled
- */
-
-/**
- * Browser specific configurations for fullscreen.
- *
- * @type {[FullscreenConfig]}
- */
-const fullscreenConfigs = [
-  { /* chrome */
-    event: 'fullscreenchange',
-    element: 'fullscreenElement',
-    requestFunction: 'requestFullscreen',
-    exitFunction: 'exitFullscreen',
-    enabled: 'fullscreenEnabled'
-  },
-  { /* webkit */
-    event: 'webkitfullscreenchange',
-    element: 'webkitFullscreenElement',
-    requestFunction: 'webkitRequestFullscreen',
-    exitFunction: 'webkitExitFullscreen',
-    enabled: 'webkitFullscreenEnabled'
-  },
-  { /* mozilla */
-    event: 'mozfullscreenchange',
-    element: 'mozFullscreenElement',
-    requestFunction: 'mozRequestFullscreen',
-    exitFunction: 'mozCancelFullScreen',
-    enabled: 'mozFullscreenEnabled'
-  },
-  { /* mozilla */
-    event: 'MSFullscreenChange',
-    element: 'msFullscreenElement',
-    requestFunction: 'msRequestFullscreen',
-    exitFunction: 'msExitFullscreen',
-    enabled: 'msFullscreenEnabled'
-  },
-];
-const fullscreenConfig = fullscreenConfigs.find((config) => document[config.enabled]);
-
-/**
  * Class for making content that can fill the screen.
  *
  * On desktop browsers that support fullscreen for any element, the native fullscreen will be used.
@@ -113,7 +66,7 @@ export default function Fullscreen({className, children, onPortalHost, onApi, on
 
   useLayoutEffect(() => {
     // manage fullscreen mode
-    if (fullscreenConfig !== null) {
+    if (document.fullscreenEnabled) {
       if (containerRef.current && portalHost.parentNode !== containerRef.current) {
         // only set initial parent, native fullscreen handles the rest
         containerRef.current?.appendChild(portalHost);
@@ -132,8 +85,8 @@ export default function Fullscreen({className, children, onPortalHost, onApi, on
   }, [containerRef, isFullscreen, portalHost]);
 
   const requestFullscreen = useCallback(async () => {
-    if (fullscreenConfig) {
-      await portalHost[fullscreenConfig.requestFunction]();
+    if (document.fullscreenEnabled) {
+      await portalHost.requestFullscreen();
       // let event listener handle fullscreen flag
     } else {
       portalHost.classList.add('GalleryFullscreen');
@@ -144,11 +97,9 @@ export default function Fullscreen({className, children, onPortalHost, onApi, on
   }, [portalHost, setFullscreen, onFullscreenChange]);
 
   const exitFullscreen = useCallback(async () => {
-    if (fullscreenConfig) {
-      if (document[fullscreenConfig.element]) {
-        await document[fullscreenConfig.exitFunction](portalHost);
+    if (document.fullscreenEnabled) {
+        await document.exitFullscreen();
         // let event listener handle fullscreen flag
-      }
     } else {
       portalHost.classList.remove('GalleryFullscreen');
       containerRef.current.appendChild(portalHost);
@@ -169,16 +120,16 @@ export default function Fullscreen({className, children, onPortalHost, onApi, on
   const handleFullscreenChange = useCallback(() => {
     // respond to a native fullscreen change event
     // timing doesn't work properly if this is wrapped in useCallback()
-    setFullscreen(document[fullscreenConfig.element] !== null);
-    onFullscreenChange?.(document[fullscreenConfig.element] !== null);
+    setFullscreen(document.fullscreenElement !== null);
+    onFullscreenChange?.(document.fullscreenElement !== null);
   }, [setFullscreen, onFullscreenChange]);
 
   useEffect(() => {
-    if (fullscreenConfig) {
+    if (document.fullscreenEnabled) {
       // when fullscreen is supported, keep flag in sync with actual state
-      document.addEventListener(fullscreenConfig.event, handleFullscreenChange);
+      document.addEventListener('fullscreenchange', handleFullscreenChange);
       return () => {
-        document.removeEventListener(fullscreenConfig.event, handleFullscreenChange);
+        document.removeEventListener('fullscreenchange', handleFullscreenChange);
       }
     }
   }, [handleFullscreenChange]);
