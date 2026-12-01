@@ -16,21 +16,19 @@ div.IVSBroadcaster {
   position: relative;
   aspect-ratio: var(--aspect-ratio);
   width: min(100cqw, calc(100cqh * (var(--aspect-ratio))));
-  background-color: #000;
 }
 
-ul.dropdown-menu {
-  z-index: 100;
+div.IVSBroadcasterFrame ul.dropdown-menu {
   padding: 0;
 }
 
-li.dropdown-item {
+div.IVSBroadcasterFrame li.dropdown-item {
   padding: 4px 22px;
   margin: 0;
   font-size: 11pt !important;
 }
 
-div.SettingsPanel {
+div.IVSBroadcasterFrame div.SettingsPanel {
   position: absolute;
   bottom: 0;
   left: 50%;
@@ -43,7 +41,7 @@ div.SettingsPanel {
   margin-bottom: 10px;
 }
 
-button.SettingsButton {
+div.IVSBroadcasterFrame button.SettingsButton {
   text-wrap: nowrap;
   padding: 6px;
   display: flex;
@@ -54,7 +52,7 @@ button.SettingsButton {
   min-width: 24px;
 }
 
-.SettingsButton.Disabled {
+div.IVSBroadcasterFrame .SettingsButton.Disabled {
   opacity: .5;
   cursor: unset !important;
 }
@@ -63,12 +61,12 @@ div.IVSBroadcasterFrame svg {
   filter: drop-shadow(1px 1px 0.5px rgb(0, 0, 0));
 }
 
-svg.SettingsIcon {
+div.IVSBroadcasterFrame svg.SettingsIcon {
   width: 20px;
   height: auto;
 }
 
-svg.MenuCheck {
+div.IVSBroadcasterFrame svg.MenuCheck {
   position: absolute;
   top: 50%;
   left: 4px;
