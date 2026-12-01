@@ -376,47 +376,32 @@ export default function IVSBroadcaster({data}) {
    */
   function setAspectRatio(ratio) {
     const elem = document.querySelector('.IVSBroadcaster');
-    if (elem) {
-      elem.style.aspectRatio = `${ratio}`;
-      elem.style.width = `min(100cqw, calc(100cqh * ${ratio}))`;
-    }
+    elem?.style.setProperty('--aspect-ratio', ratio);
   }
 
   return <Fullscreen onPortalHost={setPortalHost} onApi={setFullscreenApi} className={'IVSBroadcasterFrame'}>
-    {portalHost && createPortal(<div className={'IVSBroadcaster'}>
-      <canvas
-        ref={canvasRef}
-        style={{
-          width: '100%',
-          height: '100%',
-          display: 'flex',
-          backgroundColor: '#000',
-        }}
-      />
-      {videoSettings &&
-        <div
-          className={'position-absolute top-0 start-0 m-2'}
-          style={{textShadow: '1px 1px 0 black'}}
-        >
-          <div>Camera: {videoSettings.width}x{videoSettings.height} {videoSettings.frameRate}fps</div>
-          <RTCMonitor isBroadcasting={isStreaming}/>
-        </div>
-      }
-      {fullscreenApi?.isFullscreen ?
-        <BsFullscreenExit
-          className={'m-3 position-absolute top-0 end-0'}
-          onClick={fullscreenApi?.exitFullscreen}
-          style={{color: 'white', cursor: 'pointer'}}
-          size={20}
+    {portalHost && createPortal(<>
+      <div className={'IVSBroadcaster'}>
+        <canvas
+          ref={canvasRef}
+          style={{
+            width: '100%',
+            height: '100%',
+            display: 'flex',
+            backgroundColor: '#000',
+          }}
         />
-        :
-        <BsFullscreen
-          className={'m-3 position-absolute top-0 end-0'}
-          onClick={fullscreenApi?.requestFullscreen}
-          style={{color: 'white', cursor: 'pointer'}}
-          size={20}
-        />
-      }
+        {videoSettings && isOn &&
+          <div
+            className={'position-absolute top-0 start-0 m-2'}
+            style={{textShadow: '1px 1px 0 black'}}
+          >
+            <div>Camera: {videoSettings.width}x{videoSettings.height}</div>
+            <RTCMonitor isBroadcasting={isStreaming}/>
+          </div>
+        }
+      </div>
+
       <div
         className="SettingsPanel"
       >
@@ -437,7 +422,8 @@ export default function IVSBroadcaster({data}) {
             data-bs-toggle={isLoading || isStreaming ? 'off' : 'dropdown'}
             role={'button'}
           >
-            {videoResolution >= 720 ? <BsBadgeHd className={'SettingsIcon'}/> : <BsBadgeSd className={'SettingsIcon'}/>}
+            {videoResolution >= 720 ? <BsBadgeHd className={'SettingsIcon'}/> :
+              <BsBadgeSd className={'SettingsIcon'}/>}
           </div>
           <ul className={'Editor dropdown-menu'}>
             {videoResolutions?.map(item =>
@@ -483,7 +469,7 @@ export default function IVSBroadcaster({data}) {
             data-bs-toggle={isLoading || isStreaming ? 'off' : 'dropdown'}
             role={'button'}
           >
-            <BsSpeedometer2  className={'SettingsIcon'}/>
+            <BsSpeedometer2 className={'SettingsIcon'}/>
           </div>
           <ul className={'Editor dropdown-menu'}>
             {videoFrameRates?.map(item =>
@@ -506,7 +492,8 @@ export default function IVSBroadcaster({data}) {
             data-bs-toggle={isLoading || isStreaming ? 'off' : 'dropdown'}
             role={'button'}
           >
-            {currentVideoSource.length ? <BsCameraVideo  className={'SettingsIcon'}/> : <BsCameraVideoOff className={'SettingsIcon'}/>}
+            {currentVideoSource.length ? <BsCameraVideo className={'SettingsIcon'}/> :
+              <BsCameraVideoOff className={'SettingsIcon'}/>}
           </div>
           <ul className={'Editor dropdown-menu'}>
             <li
@@ -537,7 +524,8 @@ export default function IVSBroadcaster({data}) {
             data-bs-toggle={isLoading || isStreaming ? 'off' : 'dropdown'}
             role={'button'}
           >
-            {currentAudioSource.length ? <BsMic  className={'SettingsIcon'}/> : <BsMicMute  className={'SettingsIcon'}/>}
+            {currentAudioSource.length ? <BsMic className={'SettingsIcon'}/> :
+              <BsMicMute className={'SettingsIcon'}/>}
           </div>
           <ul className={'Editor dropdown-menu'}>
             <li
@@ -582,7 +570,22 @@ export default function IVSBroadcaster({data}) {
           </Button>
         }
       </div>
-    </div>, portalHost)}
+      {fullscreenApi?.isFullscreen ?
+        <BsFullscreenExit
+          className={'m-3 position-absolute top-0 end-0'}
+          onClick={fullscreenApi?.exitFullscreen}
+          style={{color: 'white', cursor: 'pointer'}}
+          size={20}
+        />
+        :
+        <BsFullscreen
+          className={'m-3 position-absolute top-0 end-0'}
+          onClick={fullscreenApi?.requestFullscreen}
+          style={{color: 'white', cursor: 'pointer'}}
+          size={20}
+        />
+      }
+    </>, portalHost)}
   </Fullscreen>
     ;
 }
