@@ -1,4 +1,5 @@
 import {createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState} from "react";
+import './Fullscreen.css';
 
 /**
  * API for full screen context
@@ -37,6 +38,7 @@ export const FullscreenContext = createContext(/** @type {FullscreenApi} */{});
  * }
  *
  * @param {String} className  Class name for the portal host <div> element created by this component.
+ * @param {String} [fullscreenClassName]  Optional class name to use for fullscreen mode fine-tuning.
  * @param {ReactNode} children  Child elements.
  * @param {Dispatch<SetStateAction<HTMLDivElement>>} onPortalHost Pass in a state setter to receive the second param to createPortal().
  * @param {Dispatch<SetStateAction<FullscreenApi>>} onApi Pass in a state setter to receive the fullscreen API (same as the context provided by useFullscreenContext())
@@ -45,7 +47,7 @@ export const FullscreenContext = createContext(/** @type {FullscreenApi} */{});
  * @returns {JSX.Element}
  * @constructor
  */
-export default function Fullscreen({className, children, onPortalHost, onApi, onFullscreenChange}) {
+export default function Fullscreen({className, children, onPortalHost, onApi, onFullscreenChange, fullscreenClassName='Fullscreen'}) {
 
   const [isFullscreen, setFullscreen] = useState(false);
   const containerRef = useRef(null);
@@ -89,7 +91,9 @@ export default function Fullscreen({className, children, onPortalHost, onApi, on
       await portalHost.requestFullscreen();
       // let event listener handle fullscreen flag
     } else {
-      portalHost.classList.add('GalleryFullscreen');
+      if (fullscreenClassName) {
+        portalHost.classList.add(fullscreenClassName);
+      }
       document.body.appendChild(portalHost);
       setFullscreen(true);
       onFullscreenChange?.(true);
@@ -98,10 +102,12 @@ export default function Fullscreen({className, children, onPortalHost, onApi, on
 
   const exitFullscreen = useCallback(async () => {
     if (document.fullscreenEnabled) {
-        await document.exitFullscreen();
-        // let event listener handle fullscreen flag
+      await document.exitFullscreen();
+      // let event listener handle fullscreen flag
     } else {
-      portalHost.classList.remove('GalleryFullscreen');
+      if (fullscreenClassName) {
+        portalHost.classList.remove(fullscreenClassName);
+      }
       containerRef.current.appendChild(portalHost);
       setFullscreen(false);
       onFullscreenChange?.(false);
