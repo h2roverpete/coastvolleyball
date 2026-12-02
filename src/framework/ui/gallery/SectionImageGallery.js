@@ -110,7 +110,7 @@ export default function SectionImageGallery({sectionData}) {
                 fill: 'forwards'   // keeps opacity at 1 when done
               }
             );
-          },500)
+          },1000)
         }}
       >
         {gallerySite && galleryPhotos?.map((photo) =>
