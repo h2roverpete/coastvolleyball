@@ -19,6 +19,7 @@ import FormEditor from "./FormEditor";
  * @param setEditing {function(boolean)}                  Callback to notify we are editing.
  * @param onTextChanged {DataCallback}                    Callback to receive text changes (for inserting Lorem Ipsum)
  * @param dropRef {RefObject<DropFunctions>}              File drop target API.
+ * @param setShowGalleryModal {Dispatch<SetStateAction<Boolean>>} setter to show gallery for section image
  *
  * @returns {JSX.Element}
  * @constructor
@@ -32,6 +33,7 @@ export default function EditSectionMenu(
     setEditing,
     onTextChanged,
     dropRef,
+    setShowGalleryModal,
   }
 ) {
 
@@ -208,101 +210,85 @@ export default function EditSectionMenu(
   }
 
   return (<>
-    <div className="Editor EditSectionMenu dropdown">
-      <OverlayTrigger
-        placement="left"
-        overlay={<Tooltip>Edit section</Tooltip>}
-        delay={{show: 1000}}
-      >
-        <Button
-          variant={siteData?.SiteTheme}
-          size="sm"
-          className={`EditButton EditSectionButton`}
-          type="button"
-          data-bs-toggle="dropdown"
-          aria-expanded="false"
-          ref={editButtonRef}
-          hidden={supportsHover}
-        ><BsThreeDotsVertical/></Button>
-      </OverlayTrigger>
-      <ul className="dropdown-menu Editor" style={{cursor: 'pointer'}}>
-        <li>
-          <button className="dropdown-item"
-                  onClick={onEditTitle}>{`${pageSectionData?.SectionTitle?.length > 0 ? 'Edit' : 'Add'} Section Title`}</button>
-        </li>
-        <li>
-          <button className="dropdown-item"
-                  onClick={onEditText}>{`${pageSectionData?.SectionText?.length > 0 ? 'Edit' : 'Add'} Section Text`}</button>
-        </li>
-        {!pageSectionData.SectionText && (
-          <li>
-            <button className="dropdown-item" onClick={() => onInsertLoremIpsum()}>Add Placeholder Text</button>
+      <div className="Editor EditSectionMenu dropdown">
+        <OverlayTrigger
+          placement="left"
+          overlay={<Tooltip>Edit section</Tooltip>}
+          delay={{show: 1000}}
+        >
+          <Button
+            variant={siteData?.SiteTheme}
+            size="sm"
+            className={`EditButton EditSectionButton`}
+            type="button"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+            ref={editButtonRef}
+            hidden={supportsHover}
+          ><BsThreeDotsVertical/></Button>
+        </OverlayTrigger>
+        <ul className="dropdown-menu Editor">
+          <li className="dropdown-item" role={'button'}
+              onClick={onEditTitle}>{`${pageSectionData?.SectionTitle?.length > 0 ? 'Edit' : 'Add'} Section Title`}</li>
+          <li className="dropdown-item" role={'button'}
+              onClick={onEditText}>{`${pageSectionData?.SectionText?.length > 0 ? 'Edit' : 'Add'} Section Text`}</li>
+          {!pageSectionData.SectionText && (
+            <li className="dropdown-item" role={'button'} onClick={() => onInsertLoremIpsum()}>Add Placeholder Text</li>
+          )}
+          <li className="dropdown-item" role={'button'}
+              onClick={() => dropRef.current?.selectFile()}>{`${pageSectionData?.SectionImage?.length > 0 ? 'Replace' : 'Add'} Section Image`}</li>
+          <li className="dropdown-item" role={'button'} onClick={() => setShowGalleryModal(true)}>
+            {pageSectionData?.GalleryID > 0 ? 'Edit Gallery' : 'Use Gallery for Image'}
           </li>
-        )}
-        <li>
-          <button className="dropdown-item"
-                  onClick={() => dropRef.current?.selectFile()}>{`${pageSectionData?.SectionImage?.length > 0 ? 'Replace' : 'Add'} Section Image`}</button>
-        </li>
-        <li>
-          <button className="dropdown-item"
-                  onClick={() => setShowGenerateImageModal(true)}>{`${pageSectionData?.SectionImage?.length > 0 ? 'Replace with' : 'Insert'} Generated Image`}</button>
-        </li>
-        <li>
-          <button className="dropdown-item"
-                  onClick={() => addExtraModal({pageSectionId: pageSectionData.PageSectionID})}>Add Extra
-          </button>
-        </li>
-        {pageSectionData.PageSectionID !== sectionData[0].PageSectionID && (
-          <li>
-            <button className="dropdown-item" onClick={onMoveUp}>Move Up</button>
+          <li className="dropdown-item" role={'button'}
+              onClick={() => setShowGenerateImageModal(true)}>{`${pageSectionData?.SectionImage?.length > 0 ? 'Replace with' : 'Insert'} Generated Image`}</li>
+          <li className="dropdown-item" role={'button'}
+              onClick={() => addExtraModal({pageSectionId: pageSectionData.PageSectionID})}>Add Extra
           </li>
-        )}
-        {pageSectionData.PageSectionID !== sectionData[sectionData.length - 1].PageSectionID && (
-          <li>
-            <button className="dropdown-item" style={{marginLeft: '0'}} onClick={onMoveDown}>Move
+          {pageSectionData.PageSectionID !== sectionData[0].PageSectionID && (
+            <li className="dropdown-item" role={'button'} onClick={onMoveUp}>Move Up</li>
+          )}
+          {pageSectionData.PageSectionID !== sectionData[sectionData.length - 1].PageSectionID && (
+            <li className="dropdown-item" role={'button'} style={{marginLeft: '0'}} onClick={onMoveDown}>Move
               Down
-            </button>
+            </li>
+          )}
+          <li className="dropdown-item" role={'button'} style={{marginLeft: '0'}}
+              onClick={onNewSectionAbove}>New Section Above
           </li>
-        )}
-        <li>
-          <button className="dropdown-item" style={{marginLeft: '0'}}
-                  onClick={onNewSectionAbove}>New Section Above
-          </button>
-        </li>
-        <li>
-          <button className="dropdown-item" style={{marginLeft: '0'}}
-                  onClick={onNewSectionBelow}>New Section Below
-          </button>
-        </li>
-        <li>
-          <button className="dropdown-item" onClick={() => setShowDeleteConfirmation(true)}> Delete Section</button>
-        </li>
-      </ul>
-    </div>
-    <Modal
-      show={showDeleteConfirmation}
-      onHide={() => setShowDeleteConfirmation(false)}
-      className={'Editor'}
-    >
-      <ModalHeader><h5>Delete Page Section</h5></ModalHeader>
-      <ModalBody>Are you sure you want to delete this section of the page? This action cannot be
-        undone.</ModalBody>
-      <ModalFooter>
-        <Button size="sm" variant="secondary" onClick={() => setShowDeleteConfirmation(false)}>Cancel
-        </Button>
-        <Button size="sm" variant="danger" onClick={() => {
-          onDeleteSection();
-          setShowDeleteConfirmation(false)
-        }}>Delete Section
-        </Button>
-      </ModalFooter>
-    </Modal>
-    <FormEditor>
-      <GenerateImageModal
-        show={showGenerateImageModal}
-        onHide={() => setShowGenerateImageModal(false)}
-        pageSectionData={pageSectionData}
-      />
-    </FormEditor>
-  </>);
+          <li className="dropdown-item" role={'button'} style={{marginLeft: '0'}}
+              onClick={onNewSectionBelow}>New Section Below
+          </li>
+          <li className="dropdown-item" role={'button'} onClick={() => setShowDeleteConfirmation(true)}> Delete
+            Section
+          </li>
+        </ul>
+      </div>
+      <Modal
+        show={showDeleteConfirmation}
+        onHide={() => setShowDeleteConfirmation(false)}
+        className={'Editor'}
+      >
+        <ModalHeader><h5>Delete Page Section</h5></ModalHeader>
+        <ModalBody>Are you sure you want to delete this section of the page? This action cannot be
+          undone.</ModalBody>
+        <ModalFooter>
+          <Button size="sm" variant="secondary" onClick={() => setShowDeleteConfirmation(false)}>Cancel
+          </Button>
+          <Button size="sm" variant="danger" onClick={() => {
+            onDeleteSection();
+            setShowDeleteConfirmation(false)
+          }}>Delete Section
+          </Button>
+        </ModalFooter>
+      </Modal>
+      <FormEditor>
+        <GenerateImageModal
+          show={showGenerateImageModal}
+          onHide={() => setShowGenerateImageModal(false)}
+          pageSectionData={pageSectionData}
+        />
+      </FormEditor>
+    </>
+  );
 }

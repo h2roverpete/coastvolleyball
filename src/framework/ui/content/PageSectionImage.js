@@ -2,6 +2,7 @@ import {useSiteContext} from "./Site";
 import {lazy, useRef, Suspense} from "react";
 import {useTouchContext} from "../../util/TouchProvider";
 import './PageSectionImage.css';
+import SectionImageGallery from "../gallery/SectionImageGallery";
 
 const FileDropTarget = lazy(() => import("../editor/FileDropTarget"));
 const {DropState} = lazy(() => import("../editor/FileDropTarget"));
@@ -137,11 +138,10 @@ export default function PageSectionImage(
           </Suspense>)}
         </div>
       </Suspense>) : (<>
-        {pageSectionData?.SectionImage && (
+        {pageSectionData.GalleryID ?
           <div
             style={imageDivStyle}
             className={imageDivClassName}
-            data-testid={`SectionImageDiv-${pageSectionData.PageSectionID}`}
             onMouseOver={() => {
               if (canEdit && supportsHover && editButtonRef.current) editButtonRef.current.hidden = false;
             }}
@@ -149,29 +149,47 @@ export default function PageSectionImage(
               if (canEdit && supportsHover && editButtonRef.current) editButtonRef.current.hidden = true;
             }}
           >
-            <img
-              className={imageClassName}
-              style={imageStyle}
-              src={`${siteData?.SiteRootUrl}/images/` + pageSectionData.SectionImage}
-              alt={pageSectionData.SectionImageDescription}
-              data-testid={`SectionImage-${pageSectionData.PageSectionID}`}
-              ref={imageRef}
-            />
-
-            {canEdit && (<Suspense>
-              <FileDropTarget
-                ref={dropRef}
-                onFileSelected={onFileSelected}
-                onFilesSelected={onFilesSelected}
-                onError={(err) => {
-                  showErrorAlert(err);
-                  dropRef.current.setDropState(DropState.HIDDEN);
-                }}
-              />
-              <PageSectionImageMenu pageSectionData={pageSectionData} buttonRef={editButtonRef}/>
-            </Suspense>)}
+            <SectionImageGallery sectionData={pageSectionData}/>
+            {canEdit && <PageSectionImageMenu pageSectionData={pageSectionData} buttonRef={editButtonRef}/>}
           </div>
-        )}
+          :
+          <>
+            {pageSectionData?.SectionImage && (
+              <div
+                style={imageDivStyle}
+                className={imageDivClassName}
+                data-testid={`SectionImageDiv-${pageSectionData.PageSectionID}`}
+                onMouseOver={() => {
+                  if (canEdit && supportsHover && editButtonRef.current) editButtonRef.current.hidden = false;
+                }}
+                onMouseLeave={() => {
+                  if (canEdit && supportsHover && editButtonRef.current) editButtonRef.current.hidden = true;
+                }}
+              >
+                <img
+                  className={imageClassName}
+                  style={imageStyle}
+                  src={`${siteData?.SiteRootUrl}/images/` + pageSectionData.SectionImage}
+                  alt={pageSectionData.SectionImageDescription}
+                  data-testid={`SectionImage-${pageSectionData.PageSectionID}`}
+                  ref={imageRef}
+                />
+
+                {canEdit && (<Suspense>
+                  <FileDropTarget
+                    ref={dropRef}
+                    onFileSelected={onFileSelected}
+                    onFilesSelected={onFilesSelected}
+                    onError={(err) => {
+                      showErrorAlert(err);
+                      dropRef.current.setDropState(DropState.HIDDEN);
+                    }}
+                  />
+                  <PageSectionImageMenu pageSectionData={pageSectionData} buttonRef={editButtonRef}/>
+                </Suspense>)}
+              </div>
+            )}
+          </>}
       </>)}
     </>);
 }

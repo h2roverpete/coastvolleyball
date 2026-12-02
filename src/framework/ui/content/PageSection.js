@@ -11,6 +11,7 @@ const EditSectionMenu = lazy(() => import("../editor/EditSectionMenu"));
 const EditableField = lazy(() => import("../editor/EditableField"));
 const DropState = lazy(() => import("../editor/FileDropTarget").DropState);
 const FileDropTarget = lazy(() => import("../editor/FileDropTarget"));
+const SectionImageGalleryModal = lazy(() => import("../gallery/SectionImageGalleryModal"));
 
 /**
  * Display a page section.
@@ -34,6 +35,7 @@ export default function PageSection({pageSectionData, canEdit = false}) {
   const [editing, setEditing] = useState(false);
   const [titleApi, setTitleApi] = useState(null);
   const [textApi, setTextApi] = useState(null);
+  const [showGalleryModal, setShowGalleryModal] = useState(false);
 
   // refs
   const dropRef = useRef(/** @type {DropFunctions} */ null);
@@ -237,9 +239,16 @@ export default function PageSection({pageSectionData, canEdit = false}) {
           setEditing={setEditing}
           onTextChanged={onTextChanged}
           dropRef={dropRef}
+          setShowGalleryModal={setShowGalleryModal}
         />
       </div>
       <Extras extras={pageSectionData.Extras}/>
+      <SectionImageGalleryModal
+        sectionData={pageSectionData}
+        show={showGalleryModal}
+        onHide={()=>setShowGalleryModal(false)}
+        onUpdate={updatePageSection}
+      />
     </Suspense>);
   }
 }

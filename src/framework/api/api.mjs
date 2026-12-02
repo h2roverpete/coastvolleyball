@@ -77,6 +77,8 @@ import axios from "axios";
  * @property {Boolean} ShowText
  * @property {Boolean} ShowImage
  * @property {Boolean} DontMash
+ * @property {Number} GalleryID
+ * @property {String} ImageAspectRatio
  * @property {String} Created
  * @property {String} Modified
  *

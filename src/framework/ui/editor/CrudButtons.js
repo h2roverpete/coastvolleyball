@@ -17,6 +17,7 @@ import {useFormData} from "./FormEditor";
  * @param [size] {'sm'|'lg'|null}             Button size.
  * @param [addAction] {String}                Action verb to use instead of "Add"
  * @param [updateAction] {String}             Action verb to use instead of "Update"
+ * @param [deleteAction] {String}             Action verb to use instead of "Delete"
  *
  * @returns {JSX.Element} Returns a Bootstrap <Row> containing the button UI.
  * @constructor
@@ -71,6 +72,17 @@ export default function CrudButtons(
     </Col>
     <Col style={{textAlign: 'end'}} className={'ps-0'}>
       {extraButtons}
+      {onCancel && (
+        <Button
+          className="me-2"
+          size={size}
+          variant="secondary"
+          onClick={onCancel}
+          disabled={deleting || updating}
+        >
+          Cancel
+        </Button>
+      )}
       {onDelete && formData?.edits[keyName] && (
         <Button
           className="me-2"
@@ -88,18 +100,6 @@ export default function CrudButtons(
           </div>
         </Button>
       )}
-      {onCancel && (
-        <Button
-          className="me-2"
-          size={size}
-          variant="secondary"
-          onClick={onCancel}
-          disabled={deleting || updating}
-        >
-          Cancel
-        </Button>
-      )}
-
     </Col>
   </Row>);
 }
