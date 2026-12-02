@@ -150,6 +150,15 @@ export default function PageSectionImage(
             }}
           >
             <SectionImageGallery sectionData={pageSectionData}/>
+            <FileDropTarget
+              ref={dropRef}
+              onFileSelected={onFileSelected}
+              onFilesSelected={onFilesSelected}
+              onError={(err) => {
+                showErrorAlert(err);
+                dropRef.current.setDropState(DropState.HIDDEN);
+              }}
+            />
             {canEdit && <PageSectionImageMenu pageSectionData={pageSectionData} buttonRef={editButtonRef}/>}
           </div>
           :
