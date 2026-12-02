@@ -67,7 +67,9 @@ export default function SectionImageGallery({sectionData}) {
     <div
       className={'SectionImageGallery'}
       style={{
-        aspectRatio: sectionData.ImageAspectRatio
+        aspectRatio: sectionData.ImageAspectRatio,
+        backgroundImage: gallerySite && sectionData && `url(${gallerySite.SiteRootUrl}/images/${sectionData.SectionImage})`,
+        backgroundSize: 'cover',
       }}
       onDragEnter={apiRef.current?.onDragEnter}
     >
@@ -96,6 +98,12 @@ export default function SectionImageGallery({sectionData}) {
           addSlidesBefore: 1,
           addSlidesAfter: 1,
         }}
+        onSwiper={(s) => {
+          s.autoplay.stop();
+          setTimeout(() => {
+            swiperRef.current.swiper.autoplay.start();
+          }, 5000)
+        }}
         onAfterInit={(s) => {
           // avoid initial layout weirdness and fade in smoothly
           setTimeout(() => {
@@ -110,7 +118,7 @@ export default function SectionImageGallery({sectionData}) {
                 fill: 'forwards'   // keeps opacity at 1 when done
               }
             );
-          },1000)
+          }, sectionData.SectionImage ? 5000 : 2000)
         }}
       >
         {gallerySite && galleryPhotos?.map((photo) =>
