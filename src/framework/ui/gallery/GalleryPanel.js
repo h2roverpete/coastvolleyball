@@ -278,7 +278,7 @@ export default function GalleryPanel({galleryId, galleryData, onUpdate, onDelete
       <FormEditor>
         <GalleryFields
           data={galleryConfig}
-          siteId={galleryConfig.SiteID}
+          siteId={galleryConfig?.SiteID}
           onDelete={onDelete}
           onUpdate={handleUpdate}
         />

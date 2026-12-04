@@ -33,7 +33,8 @@ div.GalleryNavigation {
 }
 
 svg.GalleryNavigationDisabled,
-div.GallerySwiper.Autoplay svg {
+svg.GalleryArrowLeft.Autoplay,
+svg.GalleryArrowRight.Autoplay {
   visibility: hidden;
 }
 
