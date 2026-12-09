@@ -1,6 +1,6 @@
 {
   "name": "www.coastvolleyball.tv",
-  "version": "1.5.1",
+  "version": "1.6.0",
   "private": true,
   "description": "This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).",
   "license": "ISC",
@@ -22,8 +22,8 @@
     "analyze": "source-map-explorer --no-border-checks 'build/static/js/*.js'"
   },
   "dependencies": {
-    "react": "^19.3.0",
-    "react-dom": "^19.3.0"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@testing-library/dom": "^10.4.2",
@@ -32,7 +32,7 @@
     "@testing-library/user-event": "^13.5.0",
     "colors": "^1.4.0",
     "dotenv": "^17.4.2",
-    "framework": "^1.4.11",
+    "framework": "^1.6.0",
     "gulp": "^5.0.1",
     "minimist": "^1.2.8",
     "react-scripts": "5.0.1",
