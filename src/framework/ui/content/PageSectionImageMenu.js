@@ -110,116 +110,114 @@ export default function PageSectionImageMenu({pageSectionData, buttonRef}) {
     }).then(result => updatePageSection(result))
       .catch(error => showErrorAlert(`Error updating gallery image.`, error));
   }
-
-  return (<>
-      <div
-        className="EditSectionImage Editor dropdown"
-        ref={buttonRef}
-        hidden={supportsHover}
+  return <>
+    <div
+      className="EditSectionImage Editor dropdown"
+      ref={buttonRef}
+      hidden={supportsHover}
+    >
+      <OverlayTrigger
+        placement="left"
+        overlay={<Tooltip>Edit image properties</Tooltip>}
+        delay={{show: 1000}}
       >
-        <OverlayTrigger
-          placement="left"
-          overlay={<Tooltip>Edit image properties</Tooltip>}
-          delay={{show: 1000}}
-        >
-          <Button
-            variant={siteData?.SiteTheme}
-            size="sm"
-            className={`EditButton EditImageButton`}
-            type="button"
-            data-bs-toggle="dropdown"
-            aria-expanded="false"
-          ><BsCamera/></Button>
-        </OverlayTrigger>
-        <ul className="dropdown-menu Editor" style={{cursor: 'pointer', zIndex: 100}}>
-          {pageSectionData.ImageAlign !== 'left' &&
-            <li role={'button'} className="dropdown-item" onClick={() => setImageAlign('left')}>
-              Align Left
-            </li>
-          }
-          {pageSectionData.ImageAlign !== 'center' && pageSectionData.ImagePosition === 'above' &&
-            <li role={'button'} className="dropdown-item" onClick={() => setImageAlign('center')}>
-              Align Center
-            </li>
-          }
-          {pageSectionData.ImageAlign !== 'right' &&
-            <li role={'button'} className="dropdown-item" onClick={() => setImageAlign('right')}>
-              Align Right
-            </li>
-          }
-          {pageSectionData.ImagePosition !== 'above' &&
-            <li role={'button'} className="dropdown-item" onClick={() => setImagePosition('above')}>
-              Above Text
-            </li>
-          }
-          {pageSectionData.ImagePosition !== 'beside' &&
-            <li role={'button'} className="dropdown-item" onClick={() => setImagePosition('beside')}>
-              Beside Text
-            </li>
-          }
-          {pageSectionData.ImagePosition !== 'parallax' &&
-            <li role={'button'} className="dropdown-item" onClick={() => setImagePosition('parallax')}>
-              Parallax
-            </li>
-          }
-          {getImageWidth() > 1 &&
-            <li role={'button'} className="dropdown-item" onClick={() => setImageWidth(getImageWidth() - 1)}>
-              Make Smaller
-            </li>
-          }
-          {getImageWidth() < 12 &&
-            <li role={'button'} className="dropdown-item" onClick={() => setImageWidth(getImageWidth() + 1)}>
-              Make Larger
-            </li>
-          }
-          {pageSectionData.HideImageFrame ?
-            <li role={'button'} className="dropdown-item" onClick={() => hideImageFrame(false)}>
-              Show Image Frame
-            </li>
-            :
-            <li role={'button'} className="dropdown-item" onClick={() => hideImageFrame(true)}>
-              Hide Image Frame
-            </li>
-          }
-          {pageSectionData.HideFullscreen ?
-            <li role={'button'} className="dropdown-item" onClick={() => hideFullscreen(false)}>
-              Show Fullscreen Control
-            </li>
-            :
-            <li role={'button'} className="dropdown-item" onClick={() => hideFullscreen(true)}>
-              Hide Fullscreen Control
-            </li>
-          }
-          {pageSectionData.GalleryID &&
-            <li role={'button'} className="dropdown-item" onClick={() => setShowGalleryModal(true)}>
-              Edit Image Gallery
-            </li>
-          }
-          <li role={'button'} className="dropdown-item" onClick={() => setShowDescribeImageModal(true)}>
-            Describe Image
+        <Button
+          variant={siteData?.SiteTheme}
+          size="sm"
+          className={`EditButton EditImageButton`}
+          type="button"
+          data-bs-toggle="dropdown"
+          aria-expanded="false"
+        ><BsCamera/></Button>
+      </OverlayTrigger>
+      <ul className="dropdown-menu Editor" style={{cursor: 'pointer', zIndex: 100}}>
+        {pageSectionData.ImageAlign !== 'left' &&
+          <li role={'button'} className="dropdown-item" onClick={() => setImageAlign('left')}>
+            Align Left
           </li>
-          <li role={'button'} className="dropdown-item" onClick={() => deleteImage()}>
-            Delete Image
+        }
+        {pageSectionData.ImageAlign !== 'center' && pageSectionData.ImagePosition === 'above' &&
+          <li role={'button'} className="dropdown-item" onClick={() => setImageAlign('center')}>
+            Align Center
           </li>
-        </ul>
-      </div>
-      <FormEditor>
-        <DescribeSectionImageModal
-          show={showDescribeImageModal}
-          onHide={() => setShowDescribeImageModal(false)}
-          onUpdate={handleUpdateImageDescription}
-          data={pageSectionData}
-        />
-      </FormEditor>
-      {pageSectionData.GalleryID &&
-        <GalleryModal
-          show={showGalleryModal}
-          onHide={() => setShowGalleryModal(false)}
-          galleryId={pageSectionData.GalleryID}
-          onUpdate={handleGalleryUpdate}
-          siteId={siteData.SiteID}
-        />
-      }
-    </>
-  )
+        }
+        {pageSectionData.ImageAlign !== 'right' &&
+          <li role={'button'} className="dropdown-item" onClick={() => setImageAlign('right')}>
+            Align Right
+          </li>
+        }
+        {pageSectionData.ImagePosition !== 'above' &&
+          <li role={'button'} className="dropdown-item" onClick={() => setImagePosition('above')}>
+            Above Text
+          </li>
+        }
+        {pageSectionData.ImagePosition !== 'beside' &&
+          <li role={'button'} className="dropdown-item" onClick={() => setImagePosition('beside')}>
+            Beside Text
+          </li>
+        }
+        {pageSectionData.ImagePosition !== 'parallax' &&
+          <li role={'button'} className="dropdown-item" onClick={() => setImagePosition('parallax')}>
+            Parallax
+          </li>
+        }
+        {getImageWidth() > 1 &&
+          <li role={'button'} className="dropdown-item" onClick={() => setImageWidth(getImageWidth() - 1)}>
+            Make Smaller
+          </li>
+        }
+        {getImageWidth() < 12 &&
+          <li role={'button'} className="dropdown-item" onClick={() => setImageWidth(getImageWidth() + 1)}>
+            Make Larger
+          </li>
+        }
+        {pageSectionData.HideImageFrame ?
+          <li role={'button'} className="dropdown-item" onClick={() => hideImageFrame(false)}>
+            Show Image Frame
+          </li>
+          :
+          <li role={'button'} className="dropdown-item" onClick={() => hideImageFrame(true)}>
+            Hide Image Frame
+          </li>
+        }
+        {pageSectionData.HideFullscreen ?
+          <li role={'button'} className="dropdown-item" onClick={() => hideFullscreen(false)}>
+            Show Fullscreen Control
+          </li>
+          :
+          <li role={'button'} className="dropdown-item" onClick={() => hideFullscreen(true)}>
+            Hide Fullscreen Control
+          </li>
+        }
+        {pageSectionData.GalleryID > 0 &&
+          <li role={'button'} className="dropdown-item" onClick={() => setShowGalleryModal(true)}>
+            Edit Image Gallery
+          </li>
+        }
+        <li role={'button'} className="dropdown-item" onClick={() => setShowDescribeImageModal(true)}>
+          Describe Image
+        </li>
+        <li role={'button'} className="dropdown-item" onClick={() => deleteImage()}>
+          Delete Image
+        </li>
+      </ul>
+    </div>
+    <FormEditor>
+      <DescribeSectionImageModal
+        show={showDescribeImageModal}
+        onHide={() => setShowDescribeImageModal(false)}
+        onUpdate={handleUpdateImageDescription}
+        data={pageSectionData}
+      />
+    </FormEditor>
+    {pageSectionData.GalleryID > 0 &&
+      <GalleryModal
+        show={showGalleryModal}
+        onHide={() => setShowGalleryModal(false)}
+        galleryId={pageSectionData.GalleryID}
+        onUpdate={handleGalleryUpdate}
+        siteId={siteData.SiteID}
+      />
+    }
+  </>;
 }

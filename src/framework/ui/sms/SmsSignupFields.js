@@ -91,7 +91,7 @@ export default function SmsSignupFields({campaign, smsCampaignId, onSubmit, extr
   const labelCols = 3;
   if (!smsCampaignConfig) {
     return <></>
-  } else return <div className="container-fluid SmsSignupFields">
+  } else return <div className="container-fluid SmsSignupFields UserInput">
     {submitted ?
       <>
         <p className="SectionText">{smsCampaignConfig?.CampaignConfirmation}</p>

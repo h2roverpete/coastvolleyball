@@ -240,7 +240,7 @@ div.Editor.EmptyElement {
   height: 100%;
   align-content: center;
   justify-content: center;
-  background-color: var(--bs-secondary-color);
+  background-color: rgb(from var(--bs-light) r g b / 75%);
   text-align: center;
   font-size: 14pt;
   overflow: hidden;

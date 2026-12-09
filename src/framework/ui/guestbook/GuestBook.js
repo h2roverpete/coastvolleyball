@@ -112,7 +112,7 @@ function GuestBook({guestBookId, menuItems}) {
   return (
     <>
       {guestBookConfig && <div
-        className="GuestBook"
+        className="GuestBook UserInput"
         style={{width: '100%', position: 'relative'}}
       >
         {submitted ? (

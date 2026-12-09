@@ -6,4 +6,9 @@ div.Fullscreen {
   aspect-ratio: unset !important;
   z-index: 2147483647 !important;
   background-color: #000 !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+div.FullscreenContainer {
 }

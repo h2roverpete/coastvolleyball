@@ -54,8 +54,8 @@ export default function SectionImageGalleryFields({sectionData, onCancel, onUpda
     PageSections.insertOrUpdatePageSection({
       ...formData.edits,
       GalleryID: gallery.GalleryID,
-      ImageAspectRatio: gallery.ImageAspectRatio,
-      ImageObjectFit: gallery.ImageObjectFit,
+      ImageAspectRatio: gallery.GalleryAspectRatio,
+      ImageObjectFit: gallery.GalleryObjectFit,
     }).then(result => {
       onUpdate?.(result);
       setUpdating(false);

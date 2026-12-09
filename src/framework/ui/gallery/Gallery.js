@@ -1,6 +1,6 @@
 import {Swiper, SwiperSlide} from "swiper/react";
 import {Autoplay, EffectFade, Navigation} from "swiper/modules";
-import React, {useRef, useState} from "react";
+import React, {useEffect, useRef, useState} from "react";
 import {BsChevronLeft, BsChevronRight, BsFullscreen, BsFullscreenExit, BsPause, BsPlay} from "react-icons/bs";
 import 'swiper/css';
 import 'swiper/css/effect-fade';
@@ -16,6 +16,7 @@ export default function Gallery({gallerySite, gallery, galleryPhotos, onPhotoCha
 
   // refs
   const swiperRef = useRef(null);
+  const galleryFrameRef = useRef(null);
 
   function handleSwiper(s) {
     // initial callback to set swiper
@@ -39,10 +40,18 @@ export default function Gallery({gallerySite, gallery, galleryPhotos, onPhotoCha
     }
   }
 
-  return <Fullscreen
+  useEffect(() => {
+    if (galleryFrameRef.current && gallery?.GalleryAspectRatio) {
+      galleryFrameRef.current.style.setProperty('aspect-ratio', gallery.GalleryAspectRatio);
+    }
+  }, [galleryFrameRef, gallery]);
+
+  return <>{gallery && <Fullscreen
     onApi={setFullscreenApi}
     onPortalHost={setPortalHost}
-    className={`GalleryFrame`}
+    className={`GalleryFrame Gallery${gallery.GalleryID}`}
+    style={{aspectRatio: gallery.GalleryAspectRatio}}
+    ref={galleryFrameRef}
   >
     {portalHost && createPortal(<>
       <Swiper
@@ -56,14 +65,11 @@ export default function Gallery({gallerySite, gallery, galleryPhotos, onPhotoCha
         onSlideChange={handleSlideChange}
         slidesPerView={1}
         navigation={{
-          prevEl: '.GalleryArrowLeft',
-          nextEl: '.GalleryArrowRight',
+          prevEl: `.Gallery${gallery.GalleryID}.GalleryArrowLeft`,
+          nextEl: `.Gallery${gallery.GalleryID}.GalleryArrowRight`,
           disabledClass: 'GalleryNavigationDisabled'
         }}
         className={`GallerySwiper`}
-        style={{
-          '--aspect-ratio': gallery?.GalleryAspectRatio || '1/1',
-        }}
         autoplay={{
           delay: 3000,
           loop: true,
@@ -77,7 +83,7 @@ export default function Gallery({gallerySite, gallery, galleryPhotos, onPhotoCha
               loading={'lazy'}
               className={'GalleryPhoto'}
               style={{
-                objectFit: gallery.GalleryObjectFit || 'cover'
+                objectFit: gallery.GalleryObjectFit || 'contain'
               }}
               src={photo.PhotoFile ? `${gallerySite.SiteRootUrl}/${photo.PhotoFile}` : `${gallerySite.SiteRootUrl}/images/gallery/${photo.SubDirectory.toString().padStart(3, '0')}/${photo.PhotoLarge}`}
               alt={photo.PhotoDescription}
@@ -87,11 +93,11 @@ export default function Gallery({gallerySite, gallery, galleryPhotos, onPhotoCha
       </Swiper>
       <BsChevronLeft
         role={'button'}
-        className={`GalleryNavigationControl GalleryArrowLeft${isPlaying ? ' Autoplay' : ''}`}
+        className={`Gallery${gallery.GalleryID} GalleryNavigationControl GalleryArrowLeft${isPlaying ? ' Autoplay' : ''}`}
       />
       <BsChevronRight
         role={'button'}
-        className={`GalleryNavigationControl GalleryArrowRight${isPlaying ? ' Autoplay' : ''}`}
+        className={`Gallery${gallery.GalleryID} GalleryNavigationControl GalleryArrowRight${isPlaying ? ' Autoplay' : ''}`}
       />
       {swiperRef.current?.autoplay.running ?
         <BsPause
@@ -122,5 +128,5 @@ export default function Gallery({gallerySite, gallery, galleryPhotos, onPhotoCha
         }
       </>}
     </>, portalHost)}
-  </Fullscreen>
+  </Fullscreen>}</>
 }

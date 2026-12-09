@@ -166,7 +166,15 @@ export default function Fullscreen(
 
   const handleFullscreenChange = useCallback(() => {
     // respond to a native fullscreen change event
-    setFullscreen(document.fullscreenElement !== null);
+    const isFullscreen = document.fullscreenElement !== null;
+    // adjust class name to match fullscreen state
+    setFullscreen(isFullscreen);
+    if (fullscreenClassName && isFullscreen) {
+      portalHost.classList.add(fullscreenClassName);
+    } else if (fullscreenClassName && !isFullscreen) {
+      portalHost.classList.remove(fullscreenClassName);
+    }
+
   }, [setFullscreen]);
 
   useEffect(() => {
@@ -192,7 +200,7 @@ export default function Fullscreen(
   }, [fullscreenContext, onApi, isFullscreen, portalHost]);
 
   return <FullscreenContext value={fullscreenContext}>
-    <div ref={containerRef}/>
+    <div className={'FullscreenContainer'} ref={containerRef}/>
     {children}
   </FullscreenContext>;
 }

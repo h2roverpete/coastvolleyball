@@ -12,14 +12,14 @@ const UserList = lazy(() => import("./UserList"));
  * @returns {JSX.Element}
  * @constructor
  */
-export default function SmsAdminPage() {
+export default function UserAdminPage() {
 
   const {siteData} = useSiteContext();
   const {hasPermission} = useAuth();
 
   const canView = hasPermission(Resource.USERS, Permission.ADMIN); // minimum permission for admin panel
 
-  return <>{canView ? <div className={'PageSection'}>
+  return <>{canView ? <div className={'PageSection Editor'}>
       <Suspense><UserList siteId={siteData?.SiteID}/></Suspense>
     </div>
     :

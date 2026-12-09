@@ -8,7 +8,7 @@ import RestrictedContent from "../../auth/RestrictedContent";
 const GalleryPanel = lazy(() => import("./GalleryPanel"));
 const GalleryList = lazy(() => import("./GalleryList"));
 
-export default function GuestBookAdminPage() {
+export default function GalleryAdminPage() {
 
   const location = useLocation();
   const {siteData} = useSiteContext();
@@ -24,7 +24,7 @@ export default function GuestBookAdminPage() {
     }
   }, [location, setGalleryId]);
 
-  return <>{canView ? <div className={'PageSection'}>
+  return <>{canView ? <div className={'PageSection Editor'}>
       {galleryId ?
         <Suspense><GalleryPanel galleryId={galleryId}/></Suspense>
         :

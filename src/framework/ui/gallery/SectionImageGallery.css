@@ -13,6 +13,9 @@ div.SectionImageGallerySwiper {
   background-position: center;
 }
 
+div.SwiperSlidePlaceholder {
+}
+
 div.SectionImageGallerySwiper div.swiper-wrapper {
   opacity: 0;
 }
