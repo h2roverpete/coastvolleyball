@@ -118,6 +118,7 @@ export default function SectionImageGalleryFields({sectionData, onCancel, onUpda
     </Row>
     <CrudButtons
       isDataValid={isDataValid}
+      type={'Gallery'}
       keyName={'PageSectionID'}
       onUpdate={handleUpdate}
       onDelete={handleDelete}

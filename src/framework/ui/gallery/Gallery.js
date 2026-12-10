@@ -42,7 +42,8 @@ export default function Gallery({gallerySite, gallery, galleryPhotos, onPhotoCha
 
   useEffect(() => {
     if (galleryFrameRef.current && gallery?.GalleryAspectRatio) {
-      galleryFrameRef.current.style.setProperty('aspect-ratio', gallery.GalleryAspectRatio);
+      const element = document.querySelector(`.GalleryFrame.Gallery${gallery.GalleryID}`);
+      element.style.setProperty('aspect-ratio', gallery.GalleryAspectRatio);
     }
   }, [galleryFrameRef, gallery]);
 
@@ -50,7 +51,6 @@ export default function Gallery({gallerySite, gallery, galleryPhotos, onPhotoCha
     onApi={setFullscreenApi}
     onPortalHost={setPortalHost}
     className={`GalleryFrame Gallery${gallery.GalleryID}`}
-    style={{aspectRatio: gallery.GalleryAspectRatio}}
     ref={galleryFrameRef}
   >
     {portalHost && createPortal(<>

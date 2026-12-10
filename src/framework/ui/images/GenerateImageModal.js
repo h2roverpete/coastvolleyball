@@ -1,4 +1,4 @@
-import {Button, Col, Modal, ModalBody, ModalFooter, ModalHeader, Row, Form, Spinner} from "react-bootstrap";
+import {Button, Col, Modal, ModalBody, Row, Form, Spinner} from "react-bootstrap";
 import {useFormData} from "../editor/FormEditor";
 import GenerateImageFields from "./GenerateImageFields";
 import {useState} from "react";
@@ -108,63 +108,59 @@ export default function GenerateImageModal(
   }
 
   return (
-    <Modal show={show}>
-      <ModalHeader>
-        <h5>Add a Generated Image</h5>
-      </ModalHeader>
+    <Modal show={show} className={'Editor'}>
       <ModalBody>
-        <>
-          <GenerateImageFields
-            siteId={siteData.SiteID}
-            pageId={pageData.PageID}
-            pageSectionId={pageSectionData.PageSectionID}
-          />
-          {generating && (<>
-            <Row className="mt-3">
-              <Spinner className="ms-3"/>
-              <Form.Label column="sm">Generating images...</Form.Label>
-            </Row>
-          </>)}
-          {imageResults?.length > 0 && (<>
-            <Row className="mt-4">
-              <Form.Label column="sm">Select an Image or Click "Generate" again for more options.</Form.Label>
-            </Row>
-            <Row className="mt-2"><>
-              {imageResults.map((item, index) => (
-                <Image
-                  key={item.GeneratedImageID}
-                  className={`col-12 col-sm-4`}
-                  src={siteData.SiteRootUrl + '/' + item.Image}
-                  onClick={() => onSelectImage(index)}
-                  style={{cursor: 'pointer'}}
-                />
-              ))}
-            </>
-            </Row></>)}
-        </>
+        <h5>Add a Generated Image</h5>
+        <GenerateImageFields
+          siteId={siteData.SiteID}
+          pageId={pageData.PageID}
+          pageSectionId={pageSectionData.PageSectionID}
+        />
+        {generating && (<>
+          <Row className="mt-3">
+            <Spinner className="ms-3"/>
+            <Form.Label column="sm">Generating images...</Form.Label>
+          </Row>
+        </>)}
+        {imageResults?.length > 0 && (<>
+          <Row className="mt-4">
+            <Form.Label column="sm">Select an Image or Click "Generate" again for more options.</Form.Label>
+          </Row>
+          <Row className="mt-2"><>
+            {imageResults.map((item, index) => (
+              <Image
+                key={item.GeneratedImageID}
+                className={`col-12 col-sm-4`}
+                src={siteData.SiteRootUrl + '/' + item.Image}
+                onClick={() => onSelectImage(index)}
+                style={{cursor: 'pointer'}}
+              />
+            ))}
+          </>
+          </Row></>)}
+        <Row className="mt-3">
+          <Col>
+            <Button
+              size="sm"
+              variant="primary"
+              onClick={onGenerate}
+              disabled={!formData.edits.ImagePrompt || generating}
+            >
+              Generate
+            </Button>
+          </Col>
+          <Col className='text-end'>
+            <Button
+              size="sm"
+              variant="secondary"
+              className="me-2"
+              onClick={onCancel}
+            >
+              Cancel
+            </Button>
+          </Col>
+        </Row>
       </ModalBody>
-      <ModalFooter>
-        <Col>
-          <Button
-            size="sm"
-            variant="primary"
-            onClick={onGenerate}
-            disabled={!formData.edits.ImagePrompt || generating}
-          >
-            Generate
-          </Button>
-        </Col>
-        <Col className='text-end'>
-          <Button
-            size="sm"
-            variant="secondary"
-            className="me-2"
-            onClick={onCancel}
-          >
-            Cancel
-          </Button>
-        </Col>
-      </ModalFooter>
     </Modal>
   )
 }

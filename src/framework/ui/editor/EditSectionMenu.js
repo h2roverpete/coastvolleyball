@@ -1,4 +1,4 @@
-import {Button, Modal, ModalBody, ModalFooter, ModalHeader, OverlayTrigger, Tooltip} from "react-bootstrap";
+import {Button, Modal, ModalBody, OverlayTrigger, Tooltip} from "react-bootstrap";
 import {BsThreeDotsVertical} from "react-icons/bs";
 import {useSiteContext} from "../content/Site";
 import {usePageContext} from "../content/Page";
@@ -269,18 +269,20 @@ export default function EditSectionMenu(
         onHide={() => setShowDeleteConfirmation(false)}
         className={'Editor'}
       >
-        <ModalHeader><h5>Delete Page Section</h5></ModalHeader>
-        <ModalBody>Are you sure you want to delete this section of the page? This action cannot be
-          undone.</ModalBody>
-        <ModalFooter>
-          <Button size="sm" variant="secondary" onClick={() => setShowDeleteConfirmation(false)}>Cancel
-          </Button>
-          <Button size="sm" variant="danger" onClick={() => {
-            onDeleteSection();
-            setShowDeleteConfirmation(false)
-          }}>Delete Section
-          </Button>
-        </ModalFooter>
+        <ModalBody>
+          <h5>Delete Page Section</h5>
+          <p>Are you sure you want to delete this section of the page? This action cannot be
+            undone.</p>
+          <div className={'d-flex justify-content-end gap-3'}>
+            <Button size="sm" variant="secondary" onClick={() => setShowDeleteConfirmation(false)}>Cancel
+            </Button>
+            <Button size="sm" variant="danger" onClick={() => {
+              onDeleteSection();
+              setShowDeleteConfirmation(false)
+            }}>Delete Section
+            </Button>
+          </div>
+        </ModalBody>
       </Modal>
       <FormEditor>
         <GenerateImageModal

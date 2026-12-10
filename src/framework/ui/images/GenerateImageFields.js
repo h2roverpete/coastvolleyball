@@ -78,6 +78,7 @@ export default function GenerateImageFields({siteId, pageId, pageSectionId}) {
       <Col>
         <Form.Control
           type="text"
+          size={"sm"}
           value={formData.edits?.ImagePrompt || ''}
           onChange={(e) => formData.onDataChanged({name: 'ImagePrompt', value: e.target.value})}
         />
@@ -96,6 +97,7 @@ export default function GenerateImageFields({siteId, pageId, pageSectionId}) {
       <Col>
         <Form.Control
           type="text"
+          size={"sm"}
           value={formData.edits?.ImageNegativePrompt || ''}
           onChange={(e) => formData.onDataChanged({name: 'ImageNegativePrompt', value: e.target.value})}
         />

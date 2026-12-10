@@ -56,7 +56,7 @@ export default function CrudButtons(
             <div style={{
               gridArea: '1/1',
               visibility: !updating ? 'visible' : 'hidden'
-            }}>{formData?.edits[keyName] ? `${updateAction} ` : `${addAction} `} {type}</div>
+            }}>{formData?.edits[keyName] ? `${updateAction} ` : `${addAction} `}<span className={'d-none d-sm-inline'}> {type}</span></div>
             <Spinner size="sm" style={{gridArea: '1/1', visibility: updating ? 'visible' : 'hidden'}}/>
           </div>
         </Button>
@@ -95,7 +95,7 @@ export default function CrudButtons(
             <div style={{
               gridArea: '1/1',
               visibility: !deleting ? 'visible' : 'hidden'
-            }}> {deleteAction} {type}</div>
+            }}> {deleteAction}<span className={'d-none d-sm-inline'}>  {type}</span></div>
             <Spinner size="sm" style={{gridArea: '1/1', visibility: deleting ? 'visible' : 'hidden'}}/>
           </div>
         </Button>

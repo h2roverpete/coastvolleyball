@@ -10,7 +10,6 @@ div.GalleryFrame {
   overflow: hidden;
   display: flex;
   contain: content;
-  aspect-ratio: 1/1; /* overridden by Gallery.js */
   container-type: inline-size;
 }
 

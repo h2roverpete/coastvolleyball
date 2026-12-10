@@ -14,7 +14,7 @@ export default function UserProfilePage() {
 
   const {isAuthenticated} = useAuth();
 
-  return <>{isAuthenticated ? <div className={'PageSection'}>
+  return <>{isAuthenticated ? <div className={'PageSection UserInput'}>
       <Suspense><UserProfilePanel/></Suspense>
     </div>
     :

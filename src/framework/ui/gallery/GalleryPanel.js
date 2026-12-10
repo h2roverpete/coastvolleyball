@@ -44,6 +44,7 @@ export default function GalleryPanel({galleryId, galleryData, onUpdate, onDelete
   // refs
   const fileDropRef = useRef(null);
   const buttonRef = useRef(null);
+  const panelButtonRef = useRef(null);
 
   useEffect(() => {
     setCanEdit(hasPermission?.(Resource.GALLERY, Permission.EDIT));
@@ -198,6 +199,7 @@ export default function GalleryPanel({galleryId, galleryData, onUpdate, onDelete
   function handleUpdate(newData) {
     setGalleryConfig(newData);
     onUpdate?.(newData);
+    panelButtonRef.current.click();
   }
 
   return <>
@@ -212,12 +214,14 @@ export default function GalleryPanel({galleryId, galleryData, onUpdate, onDelete
         if (canAddPhotos && supportsHover && buttonRef.current) {
           // show editor button and property panel
           buttonRef.current.hidden = false;
+          panelButtonRef.current.hidden = false;
         }
       }}
       onMouseOut={() => {
         if (canAddPhotos && supportsHover && buttonRef.current) {
           // hide editor button and property panel
           buttonRef.current.hidden = true;
+          panelButtonRef.current.hidden = true;
         }
       }}
       onPaste={(e) => {
@@ -229,7 +233,8 @@ export default function GalleryPanel({galleryId, galleryData, onUpdate, onDelete
         e.stopPropagation()
       }}
     >
-      <Gallery gallerySite={gallerySite} gallery={galleryConfig} galleryPhotos={galleryPhotos} onPhotoChanged={handlePhotoChanged}/>
+      <Gallery gallerySite={gallerySite} gallery={galleryConfig} galleryPhotos={galleryPhotos}
+               onPhotoChanged={handlePhotoChanged}/>
       {canAddPhotos && (<>
         <FileDropTarget
           ref={fileDropRef}
@@ -272,25 +277,25 @@ export default function GalleryPanel({galleryId, galleryData, onUpdate, onDelete
           </ul>
         </div>
       </>)}
-    </div>
-    {canAdmin && <><EditorPanel menuItems={menuItems}>
-      <h5>Photo Gallery Settings</h5>
-      <FormEditor>
-        <GalleryFields
-          data={galleryConfig}
-          siteId={galleryConfig?.SiteID}
-          onDelete={onDelete}
-          onUpdate={handleUpdate}
+      {canAdmin && <><EditorPanel menuItems={menuItems} buttonRef={panelButtonRef}>
+        <h5>Photo Gallery Settings</h5>
+        <FormEditor>
+          <GalleryFields
+            data={galleryConfig}
+            siteId={galleryConfig?.SiteID}
+            onDelete={onDelete}
+            onUpdate={handleUpdate}
+          />
+        </FormEditor>
+        <DescribePhotoModal
+          show={showDescribePhotoModal}
+          onHide={() => setShowDescribePhotoModal(false)}
+          onUpdate={handlePhotoUpdate}
+          photoData={currentPhoto}
         />
-      </FormEditor>
-      <DescribePhotoModal
-        show={showDescribePhotoModal}
-        onHide={() => setShowDescribePhotoModal(false)}
-        onUpdate={handlePhotoUpdate}
-        photoData={currentPhoto}
-      />
-    </EditorPanel>
-    </>}
+      </EditorPanel>
+      </>}
+    </div>
   </>;
 }
 
