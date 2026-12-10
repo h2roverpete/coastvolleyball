@@ -52,7 +52,11 @@ export default function SmsSignupFields({campaign, smsCampaignId, onSubmit, extr
     const number = formData.edits.SubscriberMobileNumber?.replaceAll(/[^0-9+]/g, "");
     return formData.edits.SubscriberName?.length > 0
       && (
-        (number?.length === 12 && number.startsWith('+1') && formData.edits.AcceptAgreement && formData.edits.AcceptTermsAndConditions && formData.edits.NotificationMethod !== 'email')
+        (number?.length === 12 && number.startsWith('+1') &&
+          (!campaign.CampaignAgreement?.length || formData.edits.AcceptAgreement) &&
+          (!campaign.CampaignTermsAndConditions?.length || formData.edits.AcceptTermsAndConditions) &&
+          formData.edits.NotificationMethod !== 'email'
+        )
         || (isValidEmail(formData.edits.SubscriberEmail) && formData.edits.NotificationMethod === 'email')
       )
       ;
@@ -191,21 +195,24 @@ export default function SmsSignupFields({campaign, smsCampaignId, onSubmit, extr
                 />
               </Col>
             </Row>
-            <Row className={'mt-4'}>
-              <Col xs={1} className={'text-center'}>
-                <Form.Check
-                  type={'checkbox'}
-                  role={'button'}
-                  id={`AcceptAgreement`}
-                  name={`AcceptAgreement`}
-                  checked={formData.edits?.AcceptAgreement || 0}
-                  onChange={(e) => formData.onDataChanged({name: 'AcceptAgreement', value: e.target.checked})}
-                />
-              </Col>
-              <Col>
-                <div className="SectionText" dangerouslySetInnerHTML={{__html: smsCampaignConfig?.CampaignAgreement}}/>
-              </Col>
-            </Row>
+            {smsCampaignConfig?.CampaignAgreement &&
+              <Row className={'mt-4'}>
+                <Col xs={1} className={'text-center'}>
+                  <Form.Check
+                    type={'checkbox'}
+                    role={'button'}
+                    id={`AcceptAgreement`}
+                    name={`AcceptAgreement`}
+                    checked={formData.edits?.AcceptAgreement || 0}
+                    onChange={(e) => formData.onDataChanged({name: 'AcceptAgreement', value: e.target.checked})}
+                  />
+                </Col>
+                <Col>
+                  <div className="SectionText"
+                       dangerouslySetInnerHTML={{__html: smsCampaignConfig?.CampaignAgreement}}/>
+                </Col>
+              </Row>
+            }
             {smsCampaignConfig?.CampaignTermsAndConditions &&
               <Row className={'mt-4'}>
                 <Col xs={1} className={'text-center'}>
@@ -264,7 +271,8 @@ export default function SmsSignupFields({campaign, smsCampaignId, onSubmit, extr
               }
             </Button>
           </Col>
-          {onCancel && <Col className={'d-flex justify-content-end'}><Button variant={'secondary'} onClick={onCancel}>Cancel</Button></Col>}
+          {onCancel && <Col className={'d-flex justify-content-end'}><Button variant={'secondary'}
+                                                                             onClick={onCancel}>Cancel</Button></Col>}
         </Row>
       </Suspense>}
   </div>;

@@ -46,11 +46,11 @@ export default function UserProfilePanel() {
   return (<>
     {isAuthenticated ? <Suspense>
       {user &&
-        <Container className="PageSection">
+        <>
           <FormEditor>
             <UserFields data={user} resetPassword={resetPassword} onUpdate={handleUpdate}/>
           </FormEditor>
-        </Container>
+        </>
       }
     </Suspense> : <RestrictedContent/>}
   </>);

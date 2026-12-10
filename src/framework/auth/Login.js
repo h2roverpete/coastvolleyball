@@ -30,7 +30,7 @@ export default function Login() {
   const navigate = useNavigate();
   const [cookies, setCookie, removeCookie] = useCookies();
   const [busy, setBusy] = useState(false);
-  const state = useMemo(() => generateState(),[]);
+  const state = useMemo(() => generateState(), []);
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -75,14 +75,15 @@ export default function Login() {
     }
   }, [Auth, cookies.loginState, navigate, searchParams, setCookie, showErrorAlert, setToken, isAuthenticated, removeCookie]);
 
+  const labelCols = 3;
   return (
     <>
       {/*<h1>Log In</h1>*/}
       {searchParams.get('state') !== null && searchParams.get('code') !== null ? (
         // process login response
-        <p>Processing login...</p>
+        <p className={'text-center'}>Processing login...</p>
       ) : <>
-        <div className="Login container-fluid">
+        <div className="Login container-fluid UserInput">
           <form
             method="POST"
             action={`${process.env.REACT_APP_BACKEND_HOST}/oauth/login`}
@@ -97,8 +98,9 @@ export default function Login() {
                    value={`${window.location.protocol}//${window.location.host}/login`}/>
             <input type="hidden" name="state" value={state}/>
             <input type="hidden" name="scope" value={scope}/>
+            <input type="hidden" name="redirect_on_fail" value={'true'}/>
             <Row className="mt-4">
-              <Form.Label className={'required'} htmlFor="email" column={true} sm={3}>
+              <Form.Label className={'required'} htmlFor="email" column={true} sm={labelCols}>
                 Email
               </Form.Label>
               <Col sm={6}>
@@ -114,7 +116,7 @@ export default function Login() {
               </Col>
             </Row>
             <Row className={'mt-2'}>
-              <Form.Label className={'required'} htmlFor="password" column={true} sm={3}>
+              <Form.Label className={'required'} htmlFor="password" column={true} sm={labelCols}>
                 Password
               </Form.Label>
               <Col sm={6}>
@@ -129,17 +131,30 @@ export default function Login() {
               </Col>
             </Row>
 
-            <div className="form-group mt-4">
-              <Button type="submit" variant="primary" disabled={busy || !email || !password}>
-                <div style={{display: 'grid', placeItems: 'center'}}>
-                  <div style={{
-                    gridArea: '1/1',
-                    visibility: !busy ? 'visible' : 'hidden'
-                  }}>Log In</div>
-                  <Spinner size="sm" style={{gridArea: '1/1', visibility: busy ? 'visible' : 'hidden'}}/>
-                </div>
-              </Button>
-            </div>
+            {searchParams.get('success') === 'false' &&
+              <Row>
+                <Col sm={labelCols}></Col>
+                <Col className={'text-danger mt-2'}>
+                  Invalid email or password.
+                </Col>
+              </Row>
+            }
+
+            <Row>
+              <Col sm={labelCols}></Col>
+              <Col>
+                <Button className={'mt-2'} type="submit" variant="primary" disabled={busy || !email || !password}>
+                  <div style={{display: 'grid', placeItems: 'center'}}>
+                    <div style={{
+                      gridArea: '1/1',
+                      visibility: !busy ? 'visible' : 'hidden'
+                    }}>Log In
+                    </div>
+                    <Spinner size="sm" style={{gridArea: '1/1', visibility: busy ? 'visible' : 'hidden'}}/>
+                  </div>
+                </Button>
+              </Col>
+            </Row>
           </form>
         </div>
       </>}
