@@ -180,6 +180,7 @@ export default function PageSection({pageSectionData, canEdit = false}) {
             || pageSectionData.SectionImage
             || pageSectionData.SectionTitle
             || pageSectionData.SectionText
+            || pageSectionData.Extras?.length > 0
           }
         >
           (No Content)
@@ -222,6 +223,7 @@ export default function PageSection({pageSectionData, canEdit = false}) {
             }}
           />
         )}
+        <Extras extras={pageSectionData.Extras}/>
         <EditSectionMenu
           pageSectionData={pageSectionData}
           editButtonRef={editButtonRef}
@@ -233,7 +235,6 @@ export default function PageSection({pageSectionData, canEdit = false}) {
           setShowGalleryModal={setShowGalleryModal}
         />
       </div>
-      <Extras extras={pageSectionData.Extras}/>
       <SectionImageGalleryModal
         sectionData={pageSectionData}
         show={showGalleryModal}

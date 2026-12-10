@@ -6,6 +6,8 @@
   margin: 0 auto;
   position: absolute;
   bottom: 0;
+  left: 0;
+  right: 0;
   background: linear-gradient(to bottom, #00000000, var(--page-background-color) 40%);
   z-index: 100;
   display: flex;

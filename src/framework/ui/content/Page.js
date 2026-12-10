@@ -235,7 +235,7 @@ export default function Page({children, pageId}) {
           </Suspense>
         </FormEditor>
       )}
-      <div className="Page" data-testid="Page">
+      <div className={`Page${pageId < 0 ? ' AdminPage' : ''}`} data-testid="Page">
         {children}
       </div>
     </PageContext>

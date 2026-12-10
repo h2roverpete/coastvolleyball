@@ -62,7 +62,7 @@ export default function LivestreamPanel({data, livestreamId, menuItems}) {
 
   return <>
     {livestreamData && <Suspense>
-      {canBroadcast ? <div className={'d-flex w-100 flex-column overflow-y-auto'}>
+      {canBroadcast ? <div className={'Editor d-flex w-100 flex-column overflow-y-auto'}>
           <Tabs defaultActiveKey={'view'}>
             <Tab title={'View'} eventKey={'view'} className={'p-2 border border-top-0'} mountOnEnter>
               <Suspense><LivestreamPlayerPanel livestreamData={livestreamData}/></Suspense>
