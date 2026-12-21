@@ -64,13 +64,18 @@
 }
 
 .Editor button.accordion-button {
-  background-color: var(--editor-accent-color) !important;
+  background-color: var(--bs-link-color) !important;
+  color: var(--bs-body-color) !important;
+}
+
+.Editor button.accordion-button.collapsed {
+  background-color: rgba(var(--bs-secondary-rgb),0.25) !important;
+  color: var(--bs-secondary-color) !important;
 }
 
 /* tab and accordion panels */
 .Editor div.accordion-header,
 .Editor div.accordion-item,
-.Editor button.accordion-button.collapsed,
 .Editor .nav-tabs button.nav-link.active,
 .Editor div.tab-pane {
   background-color: transparent !important;
@@ -87,11 +92,16 @@
   background-color: var(--editor-bg-color) !important;
 }
 
+.Editor .nav-tabs button.nav-link:hover:not(.active) {
+  border-bottom: none !important;
+}
+
+
 .Editor .nav-tabs {
   border-bottom-color: var(--editor-border-color) !important;
 }
 
-.Editor .tab-pane.active{
+.Editor .tab-pane.active {
   border-top: none !important;
   background-color: var(--editor-bg-color) !important;
 }

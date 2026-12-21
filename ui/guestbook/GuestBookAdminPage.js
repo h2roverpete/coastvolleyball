@@ -32,9 +32,8 @@ export default function GuestBookAdminPage() {
 
   return <>{canView ?
     <div className={'PageSection Editor GuestBookAdmin'}>
-      {guestBookId ? <div className={'EditorPane'}>
+      {guestBookId ?
         <Suspense><GuestBookAdminPanel guestBookId={guestBookId}/></Suspense>
-        </div>
         :
         <Suspense><GuestBookList siteId={siteData?.SiteID}/></Suspense>
       }

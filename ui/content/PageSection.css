@@ -32,7 +32,6 @@ div.PageSection a:visited {
 /* Hover over links in text */
 div.PageSection a:hover {
   text-decoration: underline;
-  color: var(--link-hover-color) !important;
 }
 
 /* Text content */

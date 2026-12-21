@@ -3,8 +3,8 @@ div.PageContent {
   display: flex;
 }
 
-div.SmsAdmin {
-  height: 100%;
+div.Editor.PageSection.SmsAdminPage {
+  height: 100% !important;
   overflow: hidden;
   display: flex;
   flex-direction: column;
