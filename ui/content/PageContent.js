@@ -104,7 +104,7 @@ export default function PageContent({children}) {
   return (<>
     {pageData && <>
       {canView ?
-        <div className="PageContent container-fluid" data-testid="PageContent">
+        <div className={`PageContent Page${pageData.PageID} container-fluid`} data-testid="PageContent">
           {children}
           {canEdit && sectionData?.length === 0 && pageData.PageID > 0 &&
             <div className={'w-100'}>

@@ -1,0 +1,31 @@
+div.ParallaxImage {
+  --parallax-y: 0px;
+  position: relative;
+  overflow: hidden;
+  min-width: 100%;
+  min-height: 100%;
+  padding-bottom: 50%; /* Keeps 2:1 proportions */
+}
+
+div.ParallaxImage::before {
+  content: "";
+  position: absolute;
+  inset: -20% 0; /* Extra vertical bleed prevents blank edges */
+  background-image: inherit;
+  background-size: cover;
+  background-position: 50% center;
+  background-repeat: no-repeat;
+  will-change: transform;
+  transform: translate3d(0, var(--parallax-y), 0);
+}
+
+/* Disable parallax and extra bleed in Fullscreen mode */
+div.ParallaxImage.Fullscreen {
+  padding-bottom: 0; /* Optional: removes 2:1 aspect ratio constraint if full-height */
+}
+
+div.ParallaxImage.Fullscreen::before {
+  inset: 0;
+  will-change: auto;
+  transform: none !important;
+}

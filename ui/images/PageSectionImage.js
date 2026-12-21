@@ -9,6 +9,7 @@ import {createPortal} from "react-dom";
 import {DropState} from "../editor/FileDropTarget";
 import GalleryDropTarget from "../gallery/GalleryDropTarget";
 import {Spinner} from "react-bootstrap";
+import {ParallaxImage} from "./ParallaxImage";
 
 const FileDropTarget = lazy(() => import("../editor/FileDropTarget"));
 const PageSectionImageMenu = lazy(() => import("./PageSectionImageMenu"));
@@ -115,10 +116,6 @@ export default function PageSectionImage(
     imageStyle.objectFit = pageSectionData.ImageObjectFit;
   }
 
-  if (pageSectionData.ImageParallax) {
-    imageClassName += ` ParallaxImage`;
-  }
-
   if (fullscreenApi?.isFullscreen) {
     // hide image border on fullscreen
     imageStyle.border = 'none';
@@ -196,13 +193,12 @@ export default function PageSectionImage(
 
   const sectionImage = useMemo(() => <>
     {siteData && pageSectionData && <>{pageSectionData.ImageParallax ?
-      <div
+      <ParallaxImage
         className={imageClassName}
-        style={{
-          ...imageStyle,
-          backgroundImage: `url('${siteData?.SiteRootUrl}/images/${pageSectionData.SectionImage}')`
-        }}
+        imageUrl={`${siteData?.SiteRootUrl}/images/${pageSectionData.SectionImage}`}
         ref={imageRef}
+        speed={0.25}
+        scrollSelector={`.PageContent.Page${pageSectionData.PageID}`}
       />
       :
       <img
