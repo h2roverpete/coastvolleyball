@@ -8,7 +8,6 @@ import {BsFullscreen, BsFullscreenExit} from "react-icons/bs";
 import {createPortal} from "react-dom";
 import {DropState} from "../editor/FileDropTarget";
 import GalleryDropTarget from "../gallery/GalleryDropTarget";
-import {Spinner} from "react-bootstrap";
 import {ParallaxImage} from "./ParallaxImage";
 
 const FileDropTarget = lazy(() => import("../editor/FileDropTarget"));
@@ -197,8 +196,8 @@ export default function PageSectionImage(
         className={imageClassName}
         imageUrl={`${siteData?.SiteRootUrl}/images/${pageSectionData.SectionImage}`}
         ref={imageRef}
-        speed={0.25}
         scrollSelector={`.PageContent.Page${pageSectionData.PageID}`}
+        speed={pageSectionData.ImageParallax === true ? 0.3 : pageSectionData.ImageParallax}
       />
       :
       <img

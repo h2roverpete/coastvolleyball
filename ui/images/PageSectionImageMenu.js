@@ -79,7 +79,8 @@ export default function PageSectionImageMenu({pageSectionData, buttonRef}) {
   function setParallax(value) {
     pageSectionData.ImageParallax = value;
     PageSections.insertOrUpdatePageSection(pageSectionData)
-      .then(() => {})
+      .then(() => {
+      })
       .catch(error => showErrorAlert(`Error updating image parallax.`, error));
     updatePageSection(pageSectionData);
   }
@@ -300,12 +301,47 @@ export default function PageSectionImageMenu({pageSectionData, buttonRef}) {
           </Dropdown.Menu>
         </Dropdown>
 
-        <Dropdown.Item
-          className={pageSectionData.ImageParallax ? 'checked' : ''}
-          onClick={() => setParallax(!pageSectionData.ImageParallax)}
+        {/* parallax submenu */}
+        <Dropdown
+          drop={'end'}
+          show={currentSubmenu === 'parallax'}
         >
-          Parallax
-        </Dropdown.Item>
+          <Dropdown.Toggle
+            onClick={(e) => {
+              toggleSubmenu('parallax');
+              e.stopPropagation(); // Stops parent menu from closing
+            }}
+            as={Dropdown.Item}
+          >
+            Parallax Effect
+          </Dropdown.Toggle>
+          <Dropdown.Menu className="Submenu">
+            <Dropdown.Item
+              className={!pageSectionData.ImageParallax ? 'checked' : ''}
+              onClick={() => setParallax(0)}
+            >
+              None
+            </Dropdown.Item>
+            <Dropdown.Item
+              className={pageSectionData.ImageParallax === 0.1 ? 'checked' : ''}
+              onClick={() => setParallax(0.1)}
+            >
+              Light
+            </Dropdown.Item>
+            <Dropdown.Item
+              className={pageSectionData.ImageParallax === 0.3 ? 'checked' : ''}
+              onClick={() => setParallax(0.3)}
+            >
+              Medium
+            </Dropdown.Item>
+            <Dropdown.Item
+              className={pageSectionData.ImageParallax === 0.5 ? 'checked' : ''}
+              onClick={() => setParallax(0.5)}
+            >
+              Strong
+            </Dropdown.Item>
+          </Dropdown.Menu>
+        </Dropdown>
 
         {pageSectionData.HideImageFrame ?
           <Dropdown.Item onClick={() => hideImageFrame(false)}>
@@ -346,14 +382,14 @@ export default function PageSectionImageMenu({pageSectionData, buttonRef}) {
         data={pageSectionData}
       />
     </FormEditor>
-    {pageSectionData.GalleryID > 0 &&
-      <GalleryModal
-        show={showGalleryModal}
-        onHide={() => setShowGalleryModal(false)}
-        galleryId={pageSectionData.GalleryID}
-        onUpdate={handleGalleryUpdate}
-        siteId={siteData.SiteID}
-      />
-    }
+        {pageSectionData.GalleryID > 0 &&
+          <GalleryModal
+            show={showGalleryModal}
+            onHide={() => setShowGalleryModal(false)}
+            galleryId={pageSectionData.GalleryID}
+            onUpdate={handleGalleryUpdate}
+            siteId={siteData.SiteID}
+          />
+        }
   </>;
 }

@@ -4,7 +4,7 @@ div.ParallaxImage {
   overflow: hidden;
   min-width: 100%;
   min-height: 100%;
-  padding-bottom: 50%; /* Keeps 2:1 proportions */
+  /*padding-bottom: 50%; !* Keeps 2:1 proportions *!*/
 }
 
 div.ParallaxImage::before {

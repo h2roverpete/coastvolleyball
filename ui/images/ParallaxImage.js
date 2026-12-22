@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import {useEffect, useRef} from 'react';
 import './ParallaxImage.css';
 
 /**
@@ -9,17 +9,29 @@ import './ParallaxImage.css';
  * @param {Number} [speed]              Speed of parallax effect.
  * @param {String} [className]          Class name for image element.
  * @param {String} [scrollSelector]     Selector to use to find the scroll container. If undefined, window scroll is used.
+ * @param {'top'|'bottom'} [from]       Direction to start effect from.
  * @param {[JSX.Element]}children       Child elements.
  *
  * @returns {JSX.Element}
  * @constructor
  */
-export function ParallaxImage({ imageUrl, speed = 0.15, className = '', scrollSelector, children }) {
+export function ParallaxImage(
+  {
+    imageUrl,
+    speed = 0.5,
+    className = '',
+    scrollSelector,
+    from = 'bottom',
+    children
+  }
+) {
   const containerRef = useRef(null);
 
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
+
+    const eventSource = scrollSelector ? document.querySelector(scrollSelector) : window;
 
     // Respect user accessibility settings
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -30,12 +42,13 @@ export function ParallaxImage({ imageUrl, speed = 0.15, className = '', scrollSe
 
     const updateParallax = () => {
       const rect = el.getBoundingClientRect();
-      const viewHeight = window.innerHeight;
+      const viewHeight = eventSource.clientHeight;
 
       if (rect.bottom > 0 && rect.top < viewHeight) {
-        const progress = ((viewHeight - rect.top) / (viewHeight + rect.height)) * 2 - 1;
-        const offset = progress * rect.height * speed;
+        let progress = ((viewHeight - rect.top) / (viewHeight + rect.height)) * 2 - 1;
+        let offset = progress * rect.height * speed;
         el.style.setProperty('--parallax-y', `${offset.toFixed(2)}px`);
+        console.debug(`Parallax offset: ${offset}`);
       }
 
       ticking = false;
@@ -48,10 +61,9 @@ export function ParallaxImage({ imageUrl, speed = 0.15, className = '', scrollSe
       }
     };
 
-    const eventSource = scrollSelector ? document.querySelector(scrollSelector) : window;
 
-    eventSource.addEventListener('scroll', handleScroll, { passive: true });
-    eventSource.addEventListener('resize', handleScroll, { passive: true });
+    eventSource.addEventListener('scroll', handleScroll, {passive: true});
+    eventSource.addEventListener('resize', handleScroll, {passive: true});
     updateParallax(); // Set initial position on mount
 
     return () => {
@@ -65,7 +77,7 @@ export function ParallaxImage({ imageUrl, speed = 0.15, className = '', scrollSe
     <div
       ref={containerRef}
       className={`ParallaxImage ${className}`.trim()}
-      style={{ backgroundImage: `url("${imageUrl}")` }}
+      style={{backgroundImage: `url("${imageUrl}")`}}
     >
       {children}
     </div>
