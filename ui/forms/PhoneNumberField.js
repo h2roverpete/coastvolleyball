@@ -1,40 +1,51 @@
-import PhoneInput from 'react-phone-input-2'
-import 'react-phone-input-2/lib/style.css'
-import './PhoneNumberField.css'
+import React, {useEffect, useState} from 'react';
+import {AsYouType, parsePhoneNumberFromString} from 'libphonenumber-js';
+import {Form} from "react-bootstrap";
 import {useFormData} from "../editor/FormEditor";
 
-/**
- * Form field for phone number input
- *
- * @param name{String}
- * @param id{String}
- * @param value{String}
- * @constructor
- */
-function PhoneNumberField({name, id, value, size}) {
-  const formData = useFormData();
-  return (
-    <PhoneInput
-      inputProps={{
-        name: name,
-        id: id,
-        required: true,
-      }}
-      value={value}
-      country={'us'}
-      onChange={(value, country, e, formattedValue) => {
-        formData.onDataChanged({
-          name: name,
-          value: formattedValue,
-        })
-      }}
-      dropdownClass={'dropdown'}
-      inputClass={'phone'}
-      inputStyle={{backgroundColor: 'var(--bs-body-bg)', width: '100%'}}
-      buttonStyle={{backgroundColor: 'var(--bs-body-bg)'}}
-      dropdownStyle={{backgroundColor: 'var(--bs-body-bg)'}}
-    />
-  )
-}
+export default function PhoneNumberField({defaultCountry = 'US', name, id, size, value}) {
 
-export default PhoneNumberField;
+  const formatter = new AsYouType(defaultCountry);
+  const formData = useFormData();
+
+  const [formattedValue, setFormattedValue] = useState(null);
+  const [isValid, setIsValid] = useState(null);
+
+  useEffect(() => {
+    if (value && !formattedValue) {
+      // set initial value in US format, no country code
+      const parsed = parsePhoneNumberFromString(value, defaultCountry);
+      setFormattedValue(parsed?.formatNational());
+    }
+  }, [value]);
+
+  const handleChange = (e) => {
+    const rawInput = e.target.value;
+
+    // set formatted value in text field
+    formatter.reset();
+    setFormattedValue(formatter.input(rawInput));
+
+    const parsed = parsePhoneNumberFromString(rawInput, defaultCountry);
+    const valid = parsed && parsed.isValid();
+    setIsValid(valid);
+    if (valid) {
+      // set valid E.164 number in form data
+      formData.onDataChanged({name: name, value: parsed.number});
+    } else {
+      // clear value in form data
+      formData.onDataChanged({name: name, value: ''});
+    }
+  };
+
+  return <Form.Control
+    id={id}
+    name={name}
+    size={size}
+    isInvalid={isValid === false}
+    isValid={isValid}
+    type="tel"
+    value={formattedValue || ''}
+    onChange={handleChange}
+  />;
+}

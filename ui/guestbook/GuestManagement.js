@@ -15,7 +15,7 @@ import {useAuth} from "../../auth/AuthProvider";
 import {useRestApi} from "../../api/RestApi";
 import {useSiteContext} from "../content/Site";
 import {BsSortDown, BsSortUp, BsEnvelope} from "react-icons/bs";
-import "./GuestManagement.css";
+import '../editor/Editor.css';
 
 export default function GuestManagement({guestBookId, data}) {
 
@@ -138,7 +138,7 @@ export default function GuestManagement({guestBookId, data}) {
   }
 
   return <>
-    {guestBookData && canEdit && (<div className={'GuestManagement'}>
+    {guestBookData && canEdit && (<div className={'GuestManagement H100'}>
       <Row className="m-2">
         <Form.Label
           column={'sm'}

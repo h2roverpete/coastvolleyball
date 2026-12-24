@@ -206,16 +206,6 @@ export default function SmsSubscriberList(
           <th
             className={'text-nowrap'}
             role={'button'}
-            onClick={() => sortBy('SubscriberID')}
-          >
-            ID
-            {sortKey === 'SubscriberID' &&
-              <span className={'ms-2'}>{sortAscending ? <BsSortDown/> : <BsSortUp/>}</span>
-            }
-          </th>
-          <th
-            className={'text-nowrap'}
-            role={'button'}
             onClick={() => sortBy('SubscriberName')}
           >
             Name
@@ -273,7 +263,6 @@ export default function SmsSubscriberList(
                 }}
               />
             </td>}
-            <td>{listItem.SubscriberID}</td>
             <td className={listItem.Unsubscribed ? 'text-danger' : ''}>{listItem.SubscriberName}</td>
             <td>{listItem.SubscriberMobileNumber}</td>
             <td>{listItem.SubscriberEmail}</td>

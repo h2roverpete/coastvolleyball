@@ -5,12 +5,11 @@ import {Button, CloseButton, Col, OverlayTrigger, Row, Table, Tooltip} from "rea
 import FormEditor from "framework/ui/editor/FormEditor";
 import {useAuth} from "framework/auth/AuthProvider";
 import {Permission, Resource} from "framework/auth/Permissions";
-import './UserList.css';
-import '../ui/css/EditableRow.css'
 import {useSiteContext} from "../ui/content/Site";
 import UserModal from "./UserModal";
 import UserPanel from "./UserPanel";
 import {usePageContext} from "../ui/content/Page";
+import '../ui/editor/Editor.css';
 
 export default function UserList({siteId, pageId}) {
 
@@ -119,8 +118,8 @@ export default function UserList({siteId, pageId}) {
   }
 
   return <>
-    {show && canEdit && listItems && <div className={'EditorPane'}>
-      {view !== null ? <div className="UserList position-relative mt-2">
+    {show && canEdit && listItems && <div className={'EditorPane Editor'}>
+      {view !== null ? <div className="position-relative mt-2">
           <CloseButton
             className={'position-absolute'}
             style={{top: '0px', right: '0px'}}
@@ -193,8 +192,7 @@ export default function UserList({siteId, pageId}) {
                   role={"button"}
                   key={item.UserID}
                   onClick={() => setView(item)}
-                  className={'EditableRow'}
-                >
+                  className={'EditableRow'}>
                   <td>
                     {item.UserID}
                   </td>

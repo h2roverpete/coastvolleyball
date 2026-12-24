@@ -5,7 +5,6 @@ import {Button, Col, OverlayTrigger, Row, Table, Tooltip} from "react-bootstrap"
 import FormEditor from "framework/ui/editor/FormEditor";
 import {useAuth} from "framework/auth/AuthProvider";
 import {Permission, Resource} from "framework/auth/Permissions";
-import '../css/EditableRow.css';
 import {useSiteContext} from "../content/Site";
 import GuestBookConfigModal from "./GuestBookConfigModal";
 import {usePageContext} from "../content/Page";
@@ -28,14 +27,14 @@ export default function GuestBookList({siteId, pageId}) {
 
   const canEdit = hasPermission?.(Resource.GUESTBOOK, Permission.ADMIN);
 
-  const show = useMemo(()=>{
+  const show = useMemo(() => {
     // restrict display to a specific page ID
     if (pageId) {
       return pageData?.PageID === pageId;
     } else {
       return true;
     }
-  },[pageId, pageData])
+  }, [pageId, pageData])
 
   const sortFunction = useCallback((a, b) => {
     switch (typeof a[sortKey]) {
@@ -107,8 +106,8 @@ export default function GuestBookList({siteId, pageId}) {
   }
 
   return <>
-    {show && canEdit && listItems && <div className="EditorPane">
-      {view !== null ? <div className="GuestBookList Editor position-relative mt-2">
+    {show && canEdit && listItems && <div className="Editor EditorPane H100">
+      {view !== null ? <div className="GuestBookAdmin H100 Editor position-relative mt-2">
           <BsXLg
             className={'position-absolute'}
             style={{top: '0px', right: '0px', fontSize: '14pt', cursor: 'pointer'}}

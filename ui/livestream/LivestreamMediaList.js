@@ -13,8 +13,6 @@ import {
 import FormEditor from "framework/ui/editor/FormEditor";
 import {useAuth} from "framework/auth/AuthProvider";
 import {Permission, Resource} from "framework/auth/Permissions";
-import '../css/EditableRow.css';
-import './LivestreamList.css';
 import {useSiteContext} from "../content/Site";
 import {usePageContext} from "../content/Page";
 import IVSPlayer from "./IVSPlayer";

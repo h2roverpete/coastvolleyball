@@ -40,12 +40,13 @@ import axios from "axios";
  */
 
 /**
- * @typedef OutlineData
- * @augments PageData
+ * @typedef {PageData & {
  *
- * @property {Boolean} HasChildren
- * @property {String} OutlineSort
- * @property {number} OutlineLevel
+ * HasChildren: Boolean,
+ * OutlineSort: String,
+ * OutlineLevel: Number
+ *
+ * }} OutlineData
  */
 
 /**

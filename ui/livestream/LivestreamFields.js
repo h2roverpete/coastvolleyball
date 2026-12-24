@@ -167,8 +167,8 @@ export default function LivestreamFields({data, livestreamId, siteId, onUpdate, 
             id={'ViewingURL'}
             value={formData.edits?.ViewingURL || ''}
             size={'sm'}
-            isValid={formData.edits?.ViewingURL && isValidUrl(formData.edits?.ViewingURL)}
-            isInvalid={formData.edits?.ViewingURL && !isValidUrl(formData.edits?.ViewingURL)}
+            isValid={formData.isTouched('ViewingURL') && formData.edits?.ViewingURL && isValidUrl(formData.edits?.ViewingURL)}
+            isInvalid={formData.isTouched('ViewingURL') && formData.edits?.ViewingURL && !isValidUrl(formData.edits?.ViewingURL)}
             onChange={(e) => formData.onDataChanged({name: 'ViewingURL', value: e.target.value})}
             placeholder={siteData.SiteRootUrl}
           />

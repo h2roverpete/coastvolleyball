@@ -143,7 +143,7 @@
   pointer-events: auto;
 }
 
-/* Container for editor panes */
+/* Container for static editor on admin pages */
 .EditorPane {
   background-color: var(--editor-bg-color);
   border: 1px solid var(--editor-border-color);
@@ -456,3 +456,40 @@ div.SiteEditor {
 .OutlineItem.active {
   background-color: #00000020;
 }
+
+/* head in editor tables */
+.Editor thead {
+  z-index:10 !important; /* keep above relative-positioned table cells */
+}
+
+/* hide edit pencil in editable rows of editor tables */
+.Editor tr.EditableRow svg.EditPencil {
+  visibility: hidden;
+}
+
+/* show edit pencil on hover in editable rows of editor tables */
+.Editor tr.EditableRow:hover svg.EditPencil {
+  visibility: visible;
+}
+
+/* utility class for nested 100% height elements */
+.Editor div.tab-content,
+div.H100 {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: hidden;
+}
+
+div.CanScrollY {
+  overflow-y: auto !important;
+}
+
+/* make editor tables y-scrollable */
+.Editor div.table-responsive {
+  overflow-y: auto;
+}
+
+
+

@@ -1,14 +1,15 @@
 
+div.SmsSubscriberList .table-responsive,
 div.SmsSubscriberList {
   height: 100%;
   overflow:hidden;
   display:flex;
   flex-direction: column;
-  min-height: 200px;
 }
 
-Table.SmsSubscriberList {
-  height: 100%;
+
+div.SmsLogEntryList .table-responsive,
+div.SmsSubscriberList .table-responsive {
   overflow-y:auto;
   overflow-x:hidden;
 }

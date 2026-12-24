@@ -1,9 +1,7 @@
 import React, {useCallback, useEffect, useState} from "react";
 import {useRestApi} from "framework/api/RestApi";
-import {BsPause, BsPencil, BsPlay, BsSortDown, BsSortUp} from "react-icons/bs";
+import {BsPause, BsPlay, BsSortDown, BsSortUp} from "react-icons/bs";
 import {OverlayTrigger, Table, Tooltip} from "react-bootstrap";
-import '../css/EditableRow.css';
-import './LivestreamList.css';
 import {useSiteContext} from "../content/Site";
 
 export default function LivestreamRecordingList({livestreamId, onView, onListLoaded}) {

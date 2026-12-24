@@ -6,10 +6,9 @@ import FormEditor from "framework/ui/editor/FormEditor";
 import {useAuth} from "framework/auth/AuthProvider";
 import {Permission, Resource} from "framework/auth/Permissions";
 import SmsCampaignModal from "./SmsCampaignModal";
-import '../css/EditableRow.css';
 import SmsCampaignPanel from "./SmsCampaignPanel";
-import './SmsCampaignList.css';
 import {usePageContext} from "../content/Page";
+import '../editor/Editor.css';
 
 export default function SmsCampaignList({siteId, pageId}) {
 
@@ -134,8 +133,8 @@ export default function SmsCampaignList({siteId, pageId}) {
   }
 
   return <>
-    {show && canSend && <>
-      {viewCampaign !== null ? <div className="CampaignList position-relative mt-2">
+    {show && canSend && <div className={'Editor EditorPane H100'}>
+      {viewCampaign !== null ? <div className="CampaignDetails H100 position-relative mt-2">
           <CloseButton
             className={'position-absolute'}
             style={{top: '0px', right: '0px'}}
@@ -145,7 +144,7 @@ export default function SmsCampaignList({siteId, pageId}) {
           <SmsCampaignPanel campaignId={viewCampaign.SMSCampaignID}/>
         </div>
         :
-        <>
+        <div className={'CampaignList H100'}>
           <Table
             hover
             responsive
@@ -261,7 +260,7 @@ export default function SmsCampaignList({siteId, pageId}) {
               />
             </FormEditor>
           </>}
-        </>}
-    </>}
+        </div>}
+    </div>}
   </>;
 }

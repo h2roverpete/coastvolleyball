@@ -18,6 +18,7 @@ div.PageSection.Editor.GuestBookAdmin,
   overflow-y: auto;
 }
 
+
 .GuestBookAdmin div.table-responsive {
   display: flex;
   flex-direction: column;

@@ -49,7 +49,7 @@ export default function SmsCampaignPanel({campaignId, campaignData}) {
   }
 
   return <>{campaign && hasSendPermission &&
-    <div className={'Editor CampaignTabPanel'}>
+    <div className={'Editor CampaignTabPanel H100'}>
       <Tabs
         defaultActiveKey={"send"}
         className="mt-2"
@@ -145,8 +145,7 @@ export default function SmsCampaignPanel({campaignId, campaignData}) {
           <Tab
             title={'Config'}
             eventKey={"config"}
-            className="p-3 border border-light-subtle border-top-0"
-            style={{height: '100%', overflowY: 'auto', overflowX: 'clip'}}
+            className="H100 CanScrollY p-3 border border-light-subtle border-top-0"
           >
             <div className={'TabPaneContents'}>
               <h4>{campaign.CampaignName} Config</h4>

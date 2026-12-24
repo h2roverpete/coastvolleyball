@@ -7,7 +7,6 @@ import {isValidEmail} from "../../util/Validators";
 import CrudButtons from "../editor/CrudButtons";
 import {useRestApi} from "../../api/RestApi";
 import {useSiteContext} from "../content/Site";
-import './GuestBookFields.css';
 
 /**
  * @typedef GuestBookFieldsApi

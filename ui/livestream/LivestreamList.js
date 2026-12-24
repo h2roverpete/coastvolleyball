@@ -5,12 +5,11 @@ import {Button, CloseButton, Col, OverlayTrigger, Row, Table, Tooltip} from "rea
 import FormEditor from "framework/ui/editor/FormEditor";
 import {useAuth} from "framework/auth/AuthProvider";
 import {Permission, Resource} from "framework/auth/Permissions";
-import '../css/EditableRow.css';
-import './LivestreamList.css';
 import {useSiteContext} from "../content/Site";
 import LivestreamPanel from "./LivestreamPanel";
 import LivestreamModal from "./LivestreamModal";
 import {usePageContext} from "../content/Page";
+import '../editor/Editor.css';
 
 export default function LivestreamList({siteId, pageId}) {
 
@@ -112,8 +111,8 @@ export default function LivestreamList({siteId, pageId}) {
   }
 
   return <>
-    {show && canView && <div className={'EditorPanel Editor'}>
-      {view !== null ? <div className="LivestreamList position-relative mt-2">
+    {show && canView && <div className={'EditorPane Editor H100'}>
+      {view !== null ? <div className="LivestreamConfig position-relative mt-2">
           <CloseButton
             className={'position-absolute'}
             style={{top: '0px', right: '0px'}}
@@ -123,7 +122,7 @@ export default function LivestreamList({siteId, pageId}) {
           <LivestreamPanel data={view}/>
         </div>
         :
-        <>
+        <div className={'LivestreamList H100'}>
           <Table
             hover
             responsive
@@ -226,7 +225,7 @@ export default function LivestreamList({siteId, pageId}) {
               />
             </FormEditor>
           </>}
-        </>}
+        </div>}
     </div>}
   </>;
 }

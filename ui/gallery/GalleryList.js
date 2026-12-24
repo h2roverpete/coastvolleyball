@@ -5,11 +5,11 @@ import {Button, CloseButton, Col, OverlayTrigger, Row, Table, Tooltip} from "rea
 import FormEditor from "framework/ui/editor/FormEditor";
 import {useAuth} from "framework/auth/AuthProvider";
 import {Permission, Resource} from "framework/auth/Permissions";
-import '../css/EditableRow.css';
 import {useSiteContext} from "../content/Site";
 import GalleryPanel from "./GalleryPanel";
 import GalleryModal from "./GalleryModal";
 import {usePageContext} from "../content/Page";
+import '../editor/Editor.css';
 
 export default function GalleryList({siteId, pageId}) {
 
@@ -106,8 +106,8 @@ export default function GalleryList({siteId, pageId}) {
   }
 
   return <>
-    {show && canEdit && listItems && <div className={'EditorPane'}>
-      {view !== null ? <div className="GalleryList Editor position-relative mt-2">
+    {show && canEdit && listItems && <div className={'Editor EditorPane H100'}>
+      {view !== null ? <div className="GalleryDetails H100 CanScrollY Editor position-relative mt-2">
           <CloseButton
             className={'position-absolute'}
             style={{top: '0px', right: '0px'}}
@@ -127,7 +127,7 @@ export default function GalleryList({siteId, pageId}) {
           />
         </div>
         :
-        <>
+        <div className={'GalleryList H100'}>
           <Table
             hover
             responsive
@@ -236,7 +236,7 @@ export default function GalleryList({siteId, pageId}) {
               }}
             />
           </FormEditor>
-        </>}
+        </div>}
     </div>}
   </>;
 }
