@@ -95,7 +95,7 @@ export default function LivestreamFields({data, livestreamId, siteId, onUpdate, 
     });
   }
 
-  const labelCols = 2;
+  const labelCols = 3;
   return <>
     <Row className={'mt-1'}>
       <Form.Label
