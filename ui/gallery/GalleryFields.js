@@ -51,7 +51,7 @@ export default function GalleryFields({data, defaultName, galleryId, siteId, onC
   useEffect(() => {
     if (!siteList) {
       Sites.getSites().then((result) => {
-        setSiteList(result);
+        setSiteList(result.sort((a, b) => a.SiteName.localeCompare(b.SiteName)));
       }).catch(error => showErrorAlert(`Error loading site list.`, error));
     }
   })
@@ -84,7 +84,7 @@ export default function GalleryFields({data, defaultName, galleryId, siteId, onC
     );
   }
 
-  const labelCols = 2;
+  const labelCols = 3;
   return <>
     <Row>
       <Form.Label
@@ -106,6 +106,27 @@ export default function GalleryFields({data, defaultName, galleryId, siteId, onC
         />
       </Col>
     </Row>
+    {!siteId && <Row className="mt-2">
+      <Form.Label
+        column={'sm'}
+        className="required"
+        sm={labelCols}
+        htmlFor={'GalleryName'}
+      >
+        Site
+      </Form.Label>
+      <Col sm={6}>
+        <Form.Select
+          size={'sm'}
+          id={'SiteID'}
+          value={formData.edits?.SiteID || 0}
+          onChange={(e) => formData.onDataChanged({name: 'SiteID', value: parseInt(e.target.value)})}
+        >
+          <option value={0}>(select)</option>
+          {siteList?.map(site => <option key={site.SiteID} value={site.SiteID}>{site.SiteName}</option>)})
+        </Form.Select>
+      </Col>
+    </Row>}
     <Row className="mt-2">
       <Form.Label
         column={'sm'}
@@ -129,7 +150,7 @@ export default function GalleryFields({data, defaultName, galleryId, siteId, onC
         sm={labelCols}
       >Object Fit
       </Form.Label>
-      <Col sm={4}>
+      <Col sm={3}>
         <Form.Select
           id="GalleryObjectFit"
           size="sm"
@@ -142,27 +163,6 @@ export default function GalleryFields({data, defaultName, galleryId, siteId, onC
         </Form.Select>
       </Col>
     </Row>
-    {!siteId && <Row className="mt-2">
-      <Form.Label
-        column={'sm'}
-        className="required"
-        sm={labelCols}
-        htmlFor={'GalleryName'}
-      >
-        Site
-      </Form.Label>
-      <Col sm={4}>
-        <Form.Select
-          size={'sm'}
-          id={'SiteID'}
-          value={formData.edits?.SiteID || 0}
-          onChange={(e) => formData.onDataChanged({name: 'SiteID', value: parseInt(e.target.value)})}
-        >
-          <option value={0}>(select)</option>
-          {siteList?.map(site => <option key={site.SiteID} value={site.SiteID}>{site.SiteName}</option>)})
-        </Form.Select>
-      </Col>
-    </Row>}
     <Row className={'mt-2'}>
       <Col sm={labelCols}></Col>
       <Col>

@@ -180,7 +180,6 @@ export default function PageSection({pageSectionData, canEdit = false}) {
             || pageSectionData.SectionImage
             || pageSectionData.SectionTitle
             || pageSectionData.SectionText
-            || pageSectionData.Extras?.length > 0
           }
         >
           (No Content)

@@ -5,7 +5,6 @@ import {Permission, Resource} from "../../auth/Permissions";
 import {Button, Col, Row, Table, OverlayTrigger, Tooltip} from "react-bootstrap";
 import {useSiteContext} from "../content/Site";
 import FormEditor from "../editor/FormEditor";
-import PageConfigModal from "../editor/PageConfigModal";
 import {BsLock, BsPencil, BsExclamationTriangle} from "react-icons/bs";
 import {
   getCursorPercent,
@@ -16,6 +15,9 @@ import {
   onDragEnd
 } from "./DragUtils";
 import {Outline} from "../../util/OutlineUtil";
+import NewPageModal from "./NewPageModal";
+import PageConfigModal from "./PageConfigModal";
+import ListLoading from "./ListLoading";
 
 export default function PageList({siteData}) {
 
@@ -27,6 +29,7 @@ export default function PageList({siteData}) {
   // states
   const [outlineData, setOutlineData] = useState(/** @type {[OutlineData]} */ null);
   const [edit, setEdit] = useState(/** @type {PageData} */null);
+  const [add, setAdd] = useState(/** @type {PageData} */null);
 
   const canEdit = hasPermission(Resource.SITE, Permission.ADMIN);
 
@@ -38,6 +41,7 @@ export default function PageList({siteData}) {
 
   function handleUpdate(pageData) {
     setEdit(null);
+    setAdd(null);
     const outline = Outline.updatePage(pageData, outlineData);
     setOutlineData(outline);
   }
@@ -129,9 +133,8 @@ export default function PageList({siteData}) {
   }
 
 
-  return <>{canEdit && <>
-    {outlineData?.length > 0 && (<div className={'PageList H100'}>
-      <Table
+  return <>{canEdit && <div className={'PageList H100'}>
+    {outlineData ? <Table
         hover
         responsive
         style={{
@@ -230,14 +233,16 @@ export default function PageList({siteData}) {
         ))}
         </tbody>
       </Table>
-    </div>)}
+      :
+      <ListLoading/>
+    }
     {siteData?.SiteID > 0 &&
       <Row className="mt-2">
         <Col>
           <Button
             size="sm"
             variant="primary"
-            onClick={() => setEdit({SiteID: siteData.SiteID, ParentID: 0})}
+            onClick={() => setAdd({SiteID: siteData.SiteID, ParentID: 0})}
           >
             Add Page
           </Button>
@@ -245,6 +250,14 @@ export default function PageList({siteData}) {
       </Row>
     }
     <FormEditor>
+      <NewPageModal
+        show={add !== null}
+        onHide={() => setAdd(null)}
+        data={add}
+        outlineData={outlineData}
+        onUpdate={handleUpdate}
+        siteId={siteData.SiteID}
+      />
       <PageConfigModal
         show={edit !== null}
         onHide={() => setEdit(null)}
@@ -254,5 +267,5 @@ export default function PageList({siteData}) {
         onDelete={handleDelete}
       />
     </FormEditor>
-  </>}</>;
+  </div>}</>;
 }

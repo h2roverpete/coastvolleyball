@@ -8,4 +8,10 @@ div.Site {
   flex: 1;
   color: var(--site-color);
   font-family: var(--site-font-family), sans-serif;
+  background-color: var(--site-background-color);
+}
+
+/* keep alerts above modals */
+.Site div.alert {
+  z-index: 1100;
 }

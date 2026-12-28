@@ -5,7 +5,7 @@ import {Resource, Permission} from "../../auth/Permissions";
 import {useAuth} from "../../auth/AuthProvider";
 import RestrictedContent from "../../auth/RestrictedContent";
 import {usePageContext} from "../content/Page";
-import './Guestbook.css'
+import '../editor/Editor.css'
 
 const GuestBookAdminPanel = lazy(() => import("./GuestBookAdminPanel"));
 const GuestBookList = lazy(() => import("./GuestBookList"));
@@ -31,7 +31,7 @@ export default function GuestBookAdminPage() {
   }, [location]);
 
   return <>{canView ?
-    <div className={'PageSection Editor GuestBookAdmin'}>
+    <div className={'PageSection Editor GuestBookAdmin H100'}>
       {guestBookId ?
         <Suspense><GuestBookAdminPanel guestBookId={guestBookId}/></Suspense>
         :

@@ -45,7 +45,7 @@ export default function GuestBookFields({data, guestBookId, siteId, onUpdate, on
   useEffect(() => {
     if (!siteList) {
       Sites.getSites().then((result) => {
-        setSiteList(result);
+        setSiteList(result.sort((a, b) => a.SiteName.localeCompare(b.SiteName)));
       }).catch(error => showErrorAlert(`Error loading site list.`, error));
     }
   })
@@ -60,7 +60,7 @@ export default function GuestBookFields({data, guestBookId, siteId, onUpdate, on
   }, [formData]);
 
   function isDataValid() {
-    return formData.edits?.GuestBookName?.length > 0 && isValidEmail(formData.edits?.GuestBookEmail) && areCustomFieldsValid()
+    return formData.edits?.GuestBookName?.length > 0 && isValidEmail(formData.edits?.GuestBookEmail) && areCustomFieldsValid() && formData.edits.SiteID
   }
 
   function handleUpdate() {
@@ -78,10 +78,10 @@ export default function GuestBookFields({data, guestBookId, siteId, onUpdate, on
   }
 
   function handleDelete() {
+    setShowDeleteConfirmation(false);
     setDeleting(true);
     GuestBooks.deleteGuestBook(formData.edits.GuestBookID)
       .then(result => {
-        setShowDeleteConfirmation(false);
         onDelete?.(result);
         setDeleting(false);
       })
@@ -191,10 +191,10 @@ export default function GuestBookFields({data, guestBookId, siteId, onUpdate, on
               </Form.Label>
               <EmailField
                 id={'GuestBookEmail'}
+                name={'GuestBookEmail'}
                 size={'sm'}
                 value={formData.edits?.GuestBookEmail}
                 required={true}
-                onChange={(e) => formData.onDataChanged({name: 'GuestBookEmail', value: e.target.value})}
               />
             </Col>
             <Col sm={6}>
@@ -207,8 +207,8 @@ export default function GuestBookFields({data, guestBookId, siteId, onUpdate, on
               <EmailField
                 size={'sm'}
                 id={'GuestBookCCEmail'}
+                name={'GuestBookCCEmail'}
                 value={formData.edits?.GuestBookCCEmail}
-                onChange={(e) => formData.onDataChanged({name: 'GuestBookCCEmail', value: e.target.value})}
               />
             </Col>
           </Row>

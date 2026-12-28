@@ -49,7 +49,7 @@ export default function SmsMessagePreview({campaign, message, files, onDeleteFil
     <Col sm={6} className={'mt-3'}>
       <h5>SMS</h5>
       <TextMessagePreview
-        text={message.Message + ' Reply STOP to unsubscribe.'}
+        text={(message.Message?.length > 0 ? message.Message : '') + ' Reply STOP to unsubscribe.'}
         campaign={campaign}
         imageUrls={imageUrls}
         onDeleteImage={onDeleteFile && handleDeleteImage}

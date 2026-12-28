@@ -17,6 +17,7 @@ import {useSiteContext} from "../content/Site";
 import {usePageContext} from "../content/Page";
 import IVSPlayer from "./IVSPlayer";
 import LivestreamRecordingFields from "./LivestreamRecordingFields";
+import SpinnerButton from "../editor/SpinnerButton";
 
 export default function LivestreamMediaList({livestreamId, livestreamData, pageId}) {
 
@@ -212,7 +213,7 @@ export default function LivestreamMediaList({livestreamId, livestreamData, pageI
   }
 
   return <>
-    {show && canView && <div className={'d-flex flex-column w-100'} style={{aspectRatio: '16/9'}}>
+    {show && canView && <div className={'Editor H100'}>
       {loading ?
         <div className="PageLoading">
           <Spinner/>
@@ -272,7 +273,7 @@ export default function LivestreamMediaList({livestreamId, livestreamData, pageI
               >
                 <td
                   className={'d-flex align-items-center position-relative'}
-                  style={{paddingLeft:'30px'}}
+                  style={{paddingLeft: '30px'}}
                 >
                   {canEdit &&
                     <OverlayTrigger
@@ -358,21 +359,15 @@ export default function LivestreamMediaList({livestreamId, livestreamData, pageI
           <h5>Delete Recording</h5>
           <div>Are you sure you want to delete this recording and all related files? This action cannot be undone.</div>
           <div className={'mt-3 d-flex align-items-center gap-3 justify-content-end'}>
-            <Button
+            <SpinnerButton
+              showSpinner={deleting}
               size={'sm'}
               variant="danger"
               onClick={() => handleDeleteMedia(deleteMedia)}
               disabled={deleting}
             >
-              <div style={{display: 'grid', placeItems: 'center'}}>
-                <div style={{
-                  gridArea: '1/1',
-                  visibility: !deleting ? 'visible' : 'hidden'
-                }}> Delete Recording
-                </div>
-                <Spinner size="sm" style={{gridArea: '1/1', visibility: deleting ? 'visible' : 'hidden'}}/>
-              </div>
-            </Button>
+              Delete Recording
+            </SpinnerButton>
             <Button variant={'secondary'} size={'sm'} onClick={() => setDeleteMedia(null)}>Cancel</Button>
           </div>
         </ModalBody>

@@ -29,7 +29,7 @@ export default function GalleryAdminPage() {
     }
   }, [location, setGalleryId]);
 
-  return <>{canView ? <div className={'PageSection Editor'}>
+  return <>{canView ? <div className={'PageSection Editor H100'}>
       {galleryId ?
         <Suspense><GalleryPanel galleryId={galleryId}/></Suspense>
         :

@@ -12,6 +12,7 @@ import FileExtraFields from "./file/FileExtraFields";
 import {useAuth} from "../../auth/AuthProvider";
 import {Permission, Resource} from "../../auth/Permissions";
 import LivestreamExtraFields from "../livestream/LivestreamExtraFields";
+import SpinnerButton from "../editor/SpinnerButton";
 
 /**
  * @callback Callback
@@ -43,6 +44,7 @@ export default function AddExtrasModal({show, onHide, onSubmit, pageSectionId}) 
   const [galleryList, setGalleryList] = useState([]);
   const [smsCampaignsList, setSmsCampaignsList] = useState([]);
   const [canEdit, setCanEdit] = useState(false);
+  const [busy, setBusy] = useState(false);
 
   // refs
   const uploadingRef = useRef(null);
@@ -111,6 +113,7 @@ export default function AddExtrasModal({show, onHide, onSubmit, pageSectionId}) 
   function onAddExtra() {
     submitRef.current.disabled = true;
     cancelRef.current.disabled = true;
+    setBusy(true);
     switch (formData.edits.ExtraType) {
       case 'gallery':
         if (formData.edits.GalleryID) {
@@ -124,6 +127,7 @@ export default function AddExtrasModal({show, onHide, onSubmit, pageSectionId}) 
             onExtraAdded(extra);
           }).catch((err) => {
             showErrorAlert(`Error adding extra.`, err);
+            setBusy(false);
           });
         } else {
           Galleries.insertOrUpdateGallery({
@@ -140,9 +144,11 @@ export default function AddExtrasModal({show, onHide, onSubmit, pageSectionId}) 
               onExtraAdded(extra);
             }).catch((err) => {
               showErrorAlert(`Error adding extra.`, err);
+              setBusy(false);
             });
           }).catch((err) => {
             showErrorAlert(`Error adding gallery.`, err);
+            setBusy(false);
           });
         }
         break;
@@ -167,9 +173,11 @@ export default function AddExtrasModal({show, onHide, onSubmit, pageSectionId}) 
               onExtraAdded(extra);
             }).catch((err) => {
               showErrorAlert(`Error adding extra.`, err);
+              setBusy(false);
             });
           }).catch((error) => {
             showErrorAlert(`Error adding guest book.`, error);
+            setBusy(false);
           })
         } else {
           // create an Extra for an existing guest book
@@ -183,6 +191,7 @@ export default function AddExtrasModal({show, onHide, onSubmit, pageSectionId}) 
             onExtraAdded(extra);
           }).catch((err) => {
             showErrorAlert(`Error adding extra.`, err);
+            setBusy(false);
           });
         }
         break;
@@ -205,8 +214,12 @@ export default function AddExtrasModal({show, onHide, onSubmit, pageSectionId}) 
               onExtraAdded(extra);
             }).catch((err) => {
               showErrorAlert(`Error adding extra.`, err);
+              setBusy(false);
             });
-          }).catch((err) => showErrorAlert(`Error adding CampaignID ${err}`));
+          }).catch((err) => {
+            showErrorAlert(`Error adding CampaignID ${err}`);
+            setBusy(false);
+          });
         } else {
           // create an Extra for an existing SMS campaign
           Extras.insertOrUpdateExtra({
@@ -219,6 +232,7 @@ export default function AddExtrasModal({show, onHide, onSubmit, pageSectionId}) 
             onExtraAdded(extra);
           }).catch((err) => {
             showErrorAlert(`Error adding extra.`, err);
+            setBusy(false);
           });
         }
         break;
@@ -241,8 +255,12 @@ export default function AddExtrasModal({show, onHide, onSubmit, pageSectionId}) 
                 onExtraAdded(extra);
               }).catch((err) => {
                 showErrorAlert(`Error adding extra.`, err);
+                setBusy(false);
               });
-            }).catch((err) => showErrorAlert(`Error adding livestream.`, err));
+            }).catch((err) => {
+              showErrorAlert(`Error adding livestream.`, err);
+              setBusy(false);
+            });
         } else {
           // create an Extra for an existing SMS campaign
           Extras.insertOrUpdateExtra({
@@ -255,6 +273,7 @@ export default function AddExtrasModal({show, onHide, onSubmit, pageSectionId}) 
             onExtraAdded(extra);
           }).catch((err) => {
             showErrorAlert(`Error adding extra.`, err);
+            setBusy(false);
           });
         }
         break;
@@ -269,7 +288,10 @@ export default function AddExtrasModal({show, onHide, onSubmit, pageSectionId}) 
           PageSectionID: pageSectionId,
         }).then((extra) => {
           onExtraAdded(extra);
-        }).catch((err) => showErrorAlert(`Error adding extra.`, err));
+        }).catch((err) => {
+          showErrorAlert(`Error adding extra.`, err);
+          setBusy(false);
+        });
         break;
       default:
         showErrorAlert(`Unsupported extra type ${formData.edits.ExtraType}`)
@@ -284,6 +306,7 @@ export default function AddExtrasModal({show, onHide, onSubmit, pageSectionId}) 
     addExtraToPage(extra);
     onHide?.();
     onSubmit?.();
+    setBusy(false);
   }
 
   function isDataValid() {
@@ -611,7 +634,8 @@ export default function AddExtrasModal({show, onHide, onSubmit, pageSectionId}) 
             <Spinner animation="border" role="status" className='me-2'/> Uploading...<br/>
           </div>
           <Button size="sm" variant="secondary" onClick={onCancel} ref={cancelRef}>Cancel</Button>
-          <Button
+          <SpinnerButton
+            showSpinner={busy}
             size="sm"
             variant="primary"
             disabled={!isDataValid()}
@@ -619,7 +643,7 @@ export default function AddExtrasModal({show, onHide, onSubmit, pageSectionId}) 
               onAddExtra();
             }}
             ref={submitRef}
-          >Add Extra</Button>
+          >Add Extra</SpinnerButton>
         </div>
       </Modal.Body>
 

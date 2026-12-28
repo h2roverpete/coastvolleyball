@@ -4,7 +4,6 @@ import {Accordion, Button, Col, Form, Modal, Row} from "react-bootstrap";
 import {useRestApi} from "../../api/RestApi"
 import {useSiteContext} from "../content/Site";
 import EmailField from "../forms/EmailField";
-import './SmsCampaignFields.css'
 import SmsWhitelist from "./SmsWhitelist";
 import CrudButtons from "../editor/CrudButtons";
 import {isValidEmail} from "../../util/Validators";

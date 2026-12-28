@@ -1,7 +1,7 @@
 import {useCallback, useEffect, useMemo, useState} from "react";
 import {useRestApi} from "framework/api/RestApi";
 import {BsPencil, BsSortDown, BsSortUp, BsXLg} from "react-icons/bs";
-import {Button, Col, OverlayTrigger, Row, Table, Tooltip} from "react-bootstrap";
+import {Button, CloseButton, Col, OverlayTrigger, Row, Table, Tooltip} from "react-bootstrap";
 import FormEditor from "framework/ui/editor/FormEditor";
 import {useAuth} from "framework/auth/AuthProvider";
 import {Permission, Resource} from "framework/auth/Permissions";
@@ -9,6 +9,8 @@ import {useSiteContext} from "../content/Site";
 import GuestBookConfigModal from "./GuestBookConfigModal";
 import {usePageContext} from "../content/Page";
 import GuestBookAdminPanel from "./GuestBookAdminPanel";
+import ListLoading from "../editor/ListLoading";
+import DetailsPanel from "../editor/DetailsPanel";
 
 export default function GuestBookList({siteId, pageId}) {
 
@@ -106,129 +108,132 @@ export default function GuestBookList({siteId, pageId}) {
   }
 
   return <>
-    {show && canEdit && listItems && <div className="Editor EditorPane H100">
-      {view !== null ? <div className="GuestBookAdmin H100 Editor position-relative mt-2">
-          <BsXLg
-            className={'position-absolute'}
-            style={{top: '0px', right: '0px', fontSize: '14pt', cursor: 'pointer'}}
-            onClick={() => setView(null)}
-          />
+    {show && canEdit && <div className="Editor EditorPane H100">
+      {listItems ?
+        <Table
+          hover
+          responsive
+          style={{
+            height: 'auto',
+            flexGrow: 1,
+            overflowY: 'auto'
+          }}
+        >
+          <thead style={{position: 'sticky', top: 0,}}>
+          <tr>
+            <th
+              className={'text-nowrap'}
+              onClick={() => onSortBy('GuestBookID')}
+              role={'button'}
+            >
+              ID
+              {sortKey === 'GuestBookID' && (<span className={'ms-2'}>
+            {sortAscending ? <BsSortDown/> : <BsSortUp/>}
+          </span>)}
+            </th>
+            {!siteId &&
+              <th
+                className={'text-nowrap'}
+                onClick={() => onSortBy('SiteID')}
+                role={'button'}
+              >
+                Site ID
+                {sortKey === 'SiteID' && (<span className={'ms-2'}>
+            {sortAscending ? <BsSortDown/> : <BsSortUp/>}
+          </span>)}
+              </th>
+            }
+            <th
+              className={'text-nowrap'}
+              onClick={() => onSortBy('GuestBookName')}
+              role={'button'}
+            >
+              Name
+              {sortKey === 'GuestBookName' && (<span className={'ms-2'}>
+            {sortAscending ? <BsSortDown/> : <BsSortUp/>}
+          </span>)}
+            </th>
+          </tr>
+          </thead>
+          <tbody>
+          {listItems?.map((item) => (
+            <tr
+              role={"button"}
+              key={item.GuestBookID}
+              onClick={() => setView(item)}
+              className={'EditableRow'}
+            >
+              <td>
+                {item.GuestBookID}
+              </td>
+              {!siteId &&
+                <td>
+                  {item.SiteID}
+                </td>
+              }
+              <td className={'d-flex align-items-center position-relative'}>
+                <OverlayTrigger
+                  delay={{show: 1000, hide: 500}}
+                  overlay={<Tooltip>Edit guest book</Tooltip>}
+                >
+                  <BsPencil
+                    className={'EditPencil me-2 position-absolute'}
+                    style={{left: '-20px'}}
+                    onClick={(e) => {
+                      setEdit(item);
+                      e.stopPropagation();
+                    }}
+                  />
+                </OverlayTrigger>
+                {item.GuestBookName}
+              </td>
+            </tr>
+          ))}
+          </tbody>
+        </Table>
+        :
+        <ListLoading/>
+      }
+      <Row className="mt-2">
+        <Col>
+          <Button
+            size="sm"
+            variant="primary"
+            onClick={() => setEdit({})}
+          >
+            Add a Guest Book
+          </Button>
+        </Col>
+      </Row>
+      <GuestBookConfigModal
+        data={edit}
+        siteId={siteId}
+        show={edit !== null}
+        onHide={() => setEdit(null)}
+        onUpdate={(data) => {
+          setEdit(null);
+          handleUpdate(data);
+        }}
+        onDelete={(data) => {
+          setEdit(null);
+          handleDelete(data);
+        }}
+      />
+      {view !== null &&
+        <DetailsPanel onHide={() => setView(null)}>
           <h5>{view.GuestBookName}</h5>
           <GuestBookAdminPanel
             guestBookId={view.GuestBookID}
-          />
-        </div>
-        :
-        <>
-          <Table
-            hover
-            responsive
-            style={{
-              height: 'auto',
-              flexGrow: 1,
-              overflowY: 'auto'
+            onUpdate={(data) => {
+              handleUpdate(data);
             }}
-          >
-            <thead style={{position: 'sticky', top: 0,}}>
-            <tr>
-              <th
-                className={'text-nowrap'}
-                onClick={() => onSortBy('GuestBookID')}
-                role={'button'}
-              >
-                ID
-                {sortKey === 'GuestBookID' && (<span className={'ms-2'}>
-            {sortAscending ? <BsSortDown/> : <BsSortUp/>}
-          </span>)}
-              </th>
-              {!siteId &&
-                <th
-                  className={'text-nowrap'}
-                  onClick={() => onSortBy('SiteID')}
-                  role={'button'}
-                >
-                  Site ID
-                  {sortKey === 'SiteID' && (<span className={'ms-2'}>
-            {sortAscending ? <BsSortDown/> : <BsSortUp/>}
-          </span>)}
-                </th>
-              }
-              <th
-                className={'text-nowrap'}
-                onClick={() => onSortBy('GuestBookName')}
-                role={'button'}
-              >
-                Name
-                {sortKey === 'GuestBookName' && (<span className={'ms-2'}>
-            {sortAscending ? <BsSortDown/> : <BsSortUp/>}
-          </span>)}
-              </th>
-            </tr>
-            </thead>
-            <tbody>
-            {listItems?.map((item) => (
-              <tr
-                role={"button"}
-                key={item.GuestBookID}
-                onClick={() => setView(item)}
-                className={'EditableRow'}
-              >
-                <td>
-                  {item.GuestBookID}
-                </td>
-                {!siteId &&
-                  <td>
-                    {item.SiteID}
-                  </td>
-                }
-                <td className={'d-flex align-items-center position-relative'}>
-                  <OverlayTrigger
-                    delay={{show: 1000, hide: 500}}
-                    overlay={<Tooltip>Edit guest book</Tooltip>}
-                  >
-                    <BsPencil
-                      className={'EditPencil me-2 position-absolute'}
-                      style={{left: '-20px'}}
-                      onClick={(e) => {
-                        setEdit(item);
-                        e.stopPropagation();
-                      }}
-                    />
-                  </OverlayTrigger>
-                  {item.GuestBookName}
-                </td>
-              </tr>
-            ))}
-            </tbody>
-          </Table>
-          <Row className="mt-2">
-            <Col>
-              <Button
-                size="sm"
-                variant="primary"
-                onClick={() => setEdit({})}
-              >
-                Add a Guest Book
-              </Button>
-            </Col>
-          </Row>
-          <FormEditor>
-            <GuestBookConfigModal
-              data={edit}
-              siteId={siteId}
-              show={edit !== null}
-              onHide={() => setEdit(null)}
-              onUpdate={(data) => {
-                setEdit(null);
-                handleUpdate(data);
-              }}
-              onDelete={(data) => {
-                setEdit(null);
-                handleDelete(data);
-              }}
-            />
-          </FormEditor>
-        </>}
+            onDelete={(data) => {
+              handleDelete(data);
+              setView(null);
+            }}
+          />
+        </DetailsPanel>
+      }
     </div>}
   </>;
 }

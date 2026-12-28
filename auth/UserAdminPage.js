@@ -19,7 +19,7 @@ export default function UserAdminPage() {
 
   const canView = hasPermission(Resource.USERS, Permission.ADMIN); // minimum permission for admin panel
 
-  return <>{canView ? <div className={'PageSection Editor'}>
+  return <>{canView ? <div className={'PageSection Editor H100'}>
       <Suspense><UserList siteId={siteData?.SiteID}/></Suspense>
     </div>
     :

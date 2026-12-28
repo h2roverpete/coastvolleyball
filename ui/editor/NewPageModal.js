@@ -1,25 +1,19 @@
 import {useNavigate} from "react-router";
-import {usePageContext} from "../content/Page";
 import React, {useEffect, useState} from "react";
-import {useSiteContext} from "../content/Site";
 import {useRestApi} from "../../api/RestApi";
 import {useFormData} from "./FormEditor";
 import {Col, Form, Modal, Row} from "react-bootstrap";
 import {Permission, Resource} from "../../auth/Permissions";
 import {useAuth} from "../../auth/AuthProvider";
 import CrudButtons from "./CrudButtons";
+import {useSiteContext} from "../content/Site";
 
 /**
  * Show modal dialog to create a new page
- * @param show {boolean}
- * @param setShow {function(Boolean)}
- * @returns {Element}
- * @constructor
  */
-export default function NewPageModal({show, setShow}) {
+export default function NewPageModal({show, onHide, onUpdate, outlineData, siteId}) {
 
-  const {siteData, Outline, outlineData} = useSiteContext();
-  const {pageData} = usePageContext();
+  const {Outline} = useSiteContext();
   const {Pages, PageSections} = useRestApi();
   const navigate = useNavigate();
   const formData = useFormData();
@@ -34,17 +28,15 @@ export default function NewPageModal({show, setShow}) {
   }, [setCanEdit, hasPermission]);
 
   useEffect(() => {
-    if (canEdit && outlineData && pageData) {
+    if (canEdit && outlineData) {
       const routeList = [];
       for (const page of outlineData) {
-        if (page.PageID !== pageData.PageID) {
-          routeList.push(page.PageRoute);
-        }
+        routeList.push(page.PageRoute);
       }
       console.debug(`Loaded route list: ${JSON.stringify(routeList)}`);
       setRoutes(routeList);
     }
-  }, [outlineData, pageData, canEdit]);
+  }, [outlineData, canEdit]);
 
   if (!canEdit) {
     return <></>;
@@ -65,7 +57,7 @@ export default function NewPageModal({show, setShow}) {
   function insertNewPage() {
     setUpdating(true);
     Pages.insertOrUpdatePage({
-      SiteID: siteData.SiteID,
+      SiteID: siteId,
       ParentID: 0,
       PageTitle: formData.edits.PageTitle,
       NavTitle: formData.edits.PageTitle,
@@ -78,29 +70,29 @@ export default function NewPageModal({show, setShow}) {
           ParentID: 0
         }).then(() => {
           setUpdating(false);
-          setShow?.(false);
-          formData.revert();
-          Outline.addPage(newPage);
-          navigate(newPage.PageRoute);
+          if (onUpdate) {
+            // notify caller of update
+            onUpdate?.(newPage);
+          } else {
+            // navigate to new page
+            formData.revert();
+            Outline.addPage(newPage);
+            navigate(newPage.PageRoute);
+          }
         }).catch(e => {
           setUpdating(false);
           console.error(`Error inserting new page section.`, e);
         });
       }).catch(e => {
-        setUpdating(false);
+      setUpdating(false);
       console.error(`Error inserting new page.`, e);
     });
-  }
-
-  function handleCancel() {
-    formData.revert();
-    setShow?.(false);
   }
 
   return (
     <Modal
       show={show}
-      onHide={handleCancel}
+      onHide={onHide}
       className={'Editor'}
     >
       <Modal.Body className={'Editor'}>
@@ -177,7 +169,7 @@ export default function NewPageModal({show, setShow}) {
           isDataValid={isDataValid}
           onUpdate={insertNewPage}
           type={'Page'}
-          onCancel={handleCancel}
+          onCancel={onHide}
           updating={updating}
         />
       </Modal.Body>

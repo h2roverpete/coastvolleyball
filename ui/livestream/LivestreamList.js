@@ -10,6 +10,8 @@ import LivestreamPanel from "./LivestreamPanel";
 import LivestreamModal from "./LivestreamModal";
 import {usePageContext} from "../content/Page";
 import '../editor/Editor.css';
+import DetailsPanel from "../editor/DetailsPanel";
+import ListLoading from "../editor/ListLoading";
 
 export default function LivestreamList({siteId, pageId}) {
 
@@ -29,14 +31,14 @@ export default function LivestreamList({siteId, pageId}) {
   const canEdit = hasPermission(Resource.LIVESTREAM, Permission.ADMIN);
   const canView = hasPermission(Resource.LIVESTREAM, Permission.BROADCAST);
 
-  const show = useMemo(()=>{
+  const show = useMemo(() => {
     // restrict display to a specific page ID
     if (pageId) {
       return pageData?.PageID === pageId;
     } else {
       return true;
     }
-  },[pageId, pageData])
+  }, [pageId, pageData])
 
   const sortFunction = useCallback((a, b) => {
     switch (typeof a[sortKey]) {
@@ -112,120 +114,117 @@ export default function LivestreamList({siteId, pageId}) {
 
   return <>
     {show && canView && <div className={'EditorPane Editor H100'}>
-      {view !== null ? <div className="LivestreamConfig position-relative mt-2">
-          <CloseButton
-            className={'position-absolute'}
-            style={{top: '0px', right: '0px'}}
-            onClick={() => setView(null)}
-          />
-          <h5>{view.LivestreamName}</h5>
-          <LivestreamPanel data={view}/>
-        </div>
-        :
-        <div className={'LivestreamList H100'}>
-          <Table
-            hover
-            responsive
-            style={{
-              height: 'auto',
-              flexGrow: 1,
-              overflowY: 'auto'
-            }}
-          >
-            <thead style={{position: 'sticky', top: 0,}}>
-            <tr>
-              <th
-                className={'text-nowrap'}
-                onClick={() => onSortBy('LivestreamID')}
-                role={'button'}
-              >
-                ID
-                {sortKey === 'LivestreamID' && (<span className={'ms-2'}>
+      {listItems ?
+        <Table
+          hover
+          responsive
+          style={{
+            height: 'auto',
+            flexGrow: 1,
+            overflowY: 'auto'
+          }}
+        >
+          <thead style={{position: 'sticky', top: 0,}}>
+          <tr>
+            <th
+              className={'text-nowrap'}
+              onClick={() => onSortBy('LivestreamID')}
+              role={'button'}
+            >
+              ID
+              {sortKey === 'LivestreamID' && (<span className={'ms-2'}>
             {sortAscending ? <BsSortDown/> : <BsSortUp/>}
           </span>)}
-              </th>
-              {!siteId && <th
-                className={'text-nowrap'}
-                onClick={() => onSortBy('SiteID')}
-                role={'button'}
-              >
-                Site ID
-                {sortKey === 'SiteID' && (<span className={'ms-2'}>
+            </th>
+            {!siteId && <th
+              className={'text-nowrap'}
+              onClick={() => onSortBy('SiteID')}
+              role={'button'}
+            >
+              Site ID
+              {sortKey === 'SiteID' && (<span className={'ms-2'}>
             {sortAscending ? <BsSortDown/> : <BsSortUp/>}
           </span>)}
-              </th>}
-              <th
-                className={'text-nowrap'}
-                onClick={() => onSortBy('LivestreamName')}
-                role={'button'}
-              >
-                Name
-                {sortKey === 'LivestreamName' && (<span className={'ms-2'}>
+            </th>}
+            <th
+              className={'text-nowrap'}
+              onClick={() => onSortBy('LivestreamName')}
+              role={'button'}
+            >
+              Name
+              {sortKey === 'LivestreamName' && (<span className={'ms-2'}>
             {sortAscending ? <BsSortDown/> : <BsSortUp/>}
           </span>)}
-              </th>
+            </th>
+          </tr>
+          </thead>
+          <tbody>
+          {listItems?.map((item) => (
+            <tr
+              role={"button"}
+              key={item.LivestreamID}
+              onClick={() => setView(item)}
+              className={'EditableRow'}
+            >
+              <td>
+                {item.LivestreamID}
+              </td>
+              {!siteId && <td>
+                {item.SiteID}
+              </td>}
+              <td className={'d-flex align-items-center position-relative'}>
+                {canEdit &&
+                  <OverlayTrigger
+                    delay={{show: 1000, hide: 500}}
+                    overlay={<Tooltip>Edit livestream</Tooltip>}
+                  >
+                    <BsPencil
+                      className={'EditPencil me-2 position-absolute'}
+                      style={{left: '-20px'}}
+                      onClick={(e) => {
+                        setEdit(item);
+                        e.stopPropagation();
+                      }}
+                    />
+                  </OverlayTrigger>
+                }
+                {item.LivestreamName}
+              </td>
             </tr>
-            </thead>
-            <tbody>
-            {listItems?.map((item) => (
-              <tr
-                role={"button"}
-                key={item.LivestreamID}
-                onClick={() => setView(item)}
-                className={'EditableRow'}
-              >
-                <td>
-                  {item.LivestreamID}
-                </td>
-                {!siteId && <td>
-                  {item.SiteID}
-                </td>}
-                <td className={'d-flex align-items-center position-relative'}>
-                  {canEdit &&
-                    <OverlayTrigger
-                      delay={{show: 1000, hide: 500}}
-                      overlay={<Tooltip>Edit livestream</Tooltip>}
-                    >
-                      <BsPencil
-                        className={'EditPencil me-2 position-absolute'}
-                        style={{left: '-20px'}}
-                        onClick={(e) => {
-                          setEdit(item);
-                          e.stopPropagation();
-                        }}
-                      />
-                    </OverlayTrigger>
-                  }
-                  {item.LivestreamName}
-                </td>
-              </tr>
-            ))}
-            </tbody>
-          </Table>
-          {canEdit && <>
-            <Row className="mt-2">
-              <Col>
-                <Button
-                  size="sm"
-                  variant="primary"
-                  onClick={() => setEdit({})}
-                >
-                  Add Livestream
-                </Button>
-              </Col>
-            </Row>
-            <FormEditor>
-              <LivestreamModal
-                data={edit}
-                siteId={siteId}
-                show={edit !== null}
-                onHide={() => setEdit(null)}
-                onUpdate={handleUpdate}
-                onDelete={handleDelete}
-              />
-            </FormEditor>
-          </>}
-        </div>}
+          ))}
+          </tbody>
+        </Table>
+        :
+        <ListLoading/>
+      }
+      {canEdit && <>
+        <Row className="mt-2">
+          <Col>
+            <Button
+              size="sm"
+              variant="primary"
+              onClick={() => setEdit({})}
+            >
+              Add Livestream
+            </Button>
+          </Col>
+        </Row>
+        <FormEditor>
+          <LivestreamModal
+            data={edit}
+            siteId={siteId}
+            show={edit !== null}
+            onHide={() => setEdit(null)}
+            onUpdate={handleUpdate}
+            onDelete={handleDelete}
+          />
+        </FormEditor>
+      </>}
+      {view && <DetailsPanel onHide={() => setView(null)}>
+        <h5>{view.LivestreamName}</h5>
+        <LivestreamPanel data={view}/>
+      </DetailsPanel>
+      }
     </div>}
   </>;
 }

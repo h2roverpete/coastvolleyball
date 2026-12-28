@@ -30,7 +30,7 @@ export default function SmsAdminPage() {
     }
   }, [location, setCampaignId]);
 
-  return <>{canView ? <div className={'PageSection Editor SmsAdminPage'}>
+  return <>{canView ? <div className={'PageSection Editor SmsAdminPage H100'}>
       {campaignId ?
         <Suspense><SmsCampaignPanel campaignId={campaignId}/></Suspense>
         :

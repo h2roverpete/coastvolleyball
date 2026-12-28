@@ -6,6 +6,7 @@ import SmsMessagePreview from "./SmsMessagePreview";
 import SmsLogEntryList from "./SmsLogEntryList";
 import {useAuth} from "../../auth/AuthProvider";
 import {Permission, Resource} from "../../auth/Permissions";
+import SpinnerButton from "../editor/SpinnerButton";
 
 /**
  *
@@ -107,18 +108,14 @@ export default function SmsMessagePanel({campaign, message, onDelete}) {
           apiRef={listApi}
         />
         <div className={"mt-4 d-flex gap-3"}>
-          <Button
+          <SpinnerButton
             variant={'primary'}
             disabled={checkedSubscribers.length === 0 || sending}
             onClick={resendMessage}
-            style={{width: '300px'}}
+            showSpinner={sending}
           >
-            {sending ?
-              <Spinner size={"sm"}/>
-              :
-              <>Resend to {checkedSubscribers.length} Subscriber{checkedSubscribers.length !== 1 && 's'}</>
-            }
-          </Button>
+            Resend to {checkedSubscribers.length} Subscriber{checkedSubscribers.length !== 1 && 's'}
+          </SpinnerButton>
           {onDelete && hasAdminPermission &&
             <Button
               variant={'danger'}
@@ -132,8 +129,8 @@ export default function SmsMessagePanel({campaign, message, onDelete}) {
           <ModalBody>
             <h5>Delete Message</h5>
             <p>Are you sure you want to delete this message, all logs and related resources?</p>
-            <Button className={"me-3"} variant={'danger'} onClick={handleDelete}>Delete</Button>
-            <Button onClick={() => setShowDeleteConfirmation(false)}>Cancel</Button>
+            <Button size='sm' className={"me-3"} variant={'danger'} onClick={handleDelete}>Delete</Button>
+            <Button size='sm' onClick={() => setShowDeleteConfirmation(false)}>Cancel</Button>
           </ModalBody>
         </Modal>
       </>}

@@ -72,7 +72,7 @@ export default function LivestreamRecordingList({livestreamId, onView, onListLoa
   });
 
   return <>
-    {listItems?.length > 0 && <div className="mt-3 d-flex h-100 flex-column w-100">
+    {listItems?.length > 0 && <div className="mt-2">
       <h3>Past Livestreams</h3>
       <div>Click on a livestream below to replay it.</div>
       <Table
@@ -83,7 +83,7 @@ export default function LivestreamRecordingList({livestreamId, onView, onListLoa
           flexGrow: 1,
           overflowY: 'auto',
         }}
-        className="mt-2"
+        className="mt-2 H100"
       >
         <thead style={{position: 'sticky', top: 0,}}>
         <tr>

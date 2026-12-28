@@ -1,5 +1,6 @@
 import {Button, Col, Row, Spinner} from "react-bootstrap";
 import {useFormData} from "./FormEditor";
+import SpinnerButton from "./SpinnerButton";
 
 /**
  * Standard action buttons for data edit panels & dialogs.
@@ -45,21 +46,17 @@ export default function CrudButtons(
   return (<Row className={'mt-4'}>
     <Col xs={'auto'} className={'pe-0'}>
       {onUpdate && isDataValid && (
-        <Button
+        <SpinnerButton
+          showSpinner={updating}
           className="me-2"
           size={size}
           variant="primary"
           onClick={() => onUpdate(formData.edits)}
-          disabled={!isDataValid(formData.edits) || (!formData.isDataChanged() && formData[keyName]) || updating || deleting}
+          disabled={!isDataValid(formData.edits) || !formData.isDataChanged() || updating || deleting}
         >
-          <div style={{display: 'grid', placeItems: 'center'}}>
-            <div style={{
-              gridArea: '1/1',
-              visibility: !updating ? 'visible' : 'hidden'
-            }}>{formData?.edits[keyName] ? `${updateAction} ` : `${addAction} `}<span className={'d-none d-sm-inline'}> {type}</span></div>
-            <Spinner size="sm" style={{gridArea: '1/1', visibility: updating ? 'visible' : 'hidden'}}/>
-          </div>
-        </Button>
+          {formData?.edits[keyName] ? `${updateAction} ` : `${addAction} `}<span
+          className={'d-none d-sm-inline'}> {type}</span>
+        </SpinnerButton>
       )}
       <Button
         size={size}
@@ -84,21 +81,16 @@ export default function CrudButtons(
         </Button>
       )}
       {onDelete && formData?.edits[keyName] && (
-        <Button
+        <SpinnerButton
+          showSpinner={deleting}
           className="me-2"
           size={size}
           variant="danger"
           onClick={() => onDelete(formData.edits)}
           disabled={deleting || updating}
         >
-          <div style={{display: 'grid', placeItems: 'center'}}>
-            <div style={{
-              gridArea: '1/1',
-              visibility: !deleting ? 'visible' : 'hidden'
-            }}> {deleteAction}<span className={'d-none d-sm-inline'}>  {type}</span></div>
-            <Spinner size="sm" style={{gridArea: '1/1', visibility: deleting ? 'visible' : 'hidden'}}/>
-          </div>
-        </Button>
+          {deleteAction}<span className={'d-none d-sm-inline'}>  {type}</span>
+        </SpinnerButton>
       )}
     </Col>
   </Row>);

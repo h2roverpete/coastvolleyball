@@ -6,8 +6,8 @@ import {isValidEmail} from "../../util/Validators";
 import {useAuth} from "../../auth/AuthProvider";
 import {Permission, Resource} from "../../auth/Permissions";
 import {useSiteContext} from "../content/Site";
-import './Guestbook.css';
 import {useTouchContext} from "../../util/TouchProvider";
+import SpinnerButton from "../editor/SpinnerButton";
 
 const GuestFields = lazy(() => import("./GuestFields"));
 const GuestFeedbackFields = lazy(() => import("./GuestFeedbackFields"));
@@ -45,6 +45,7 @@ function GuestBook({guestBookId, menuItems}) {
   const [guestBookConfig, setGuestBookConfig] = useState(null);
   const [submitted, setSubmitted] = useState(false);
   const [canEdit, setCanEdit] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   // refs
   const buttonRef = useRef(null);
@@ -73,16 +74,20 @@ function GuestBook({guestBookId, menuItems}) {
    */
   function handleSubmit(e) {
     e.preventDefault();
+    setSubmitting(true);
     GuestBooks.insertOrUpdateGuest(guestBookId, {GuestBookID: guestBookConfig.GuestBookID, ...guestData.edits}).then(data => {
-      setSubmitted(true);
       guestData.update(data);
       GuestBooks.insertOrUpdateGuestFeedback(data.GuestID, {GuestID: data.GuestID, ...feedbackData.edits}).then(data => {
         feedbackData.update(data);
+        setSubmitted(true);
+        setSubmitting(false);
       }).catch(error => {
         showErrorAlert(`Error updating guest feedback. `, error);
+        setSubmitting(false);
       })
     }).catch(error => {
       showErrorAlert(`Error updating guest. `, error);
+      setSubmitting(false);
     })
   }
 
@@ -166,13 +171,14 @@ function GuestBook({guestBookId, menuItems}) {
               </FormEditor>
               <div className="form-errors" id="FormErrors"></div>
               <div className="form-group mt-4">
-                <Button
+                <SpinnerButton
+                  showSpinner={submitting}
                   variant={'primary'}
                   disabled={!isDataValid()}
                   onClick={(e) => handleSubmit(e)}
                 >
                   {guestBookConfig.SubmitButtonName ? guestBookConfig.SubmitButtonName : 'Submit'}
-                </Button>
+                </SpinnerButton>
               </div>
             </Suspense>
           )}

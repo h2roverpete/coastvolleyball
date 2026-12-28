@@ -10,6 +10,8 @@ import GalleryPanel from "./GalleryPanel";
 import GalleryModal from "./GalleryModal";
 import {usePageContext} from "../content/Page";
 import '../editor/Editor.css';
+import ListLoading from "../editor/ListLoading";
+import DetailsPanel from "../editor/DetailsPanel";
 
 export default function GalleryList({siteId, pageId}) {
 
@@ -27,14 +29,14 @@ export default function GalleryList({siteId, pageId}) {
   const [view, setView] = useState(/** @type {GalleryData} */null);
 
   const canEdit = hasPermission(Resource.GALLERY, Permission.ADMIN);
-  const show = useMemo(()=>{
+  const show = useMemo(() => {
     // restrict display to a specific page ID
     if (pageId) {
       return pageData?.PageID === pageId;
     } else {
       return true;
     }
-  },[pageId, pageData])
+  }, [pageId, pageData])
 
   const sortFunction = useCallback((a, b) => {
     switch (typeof a[sortKey]) {
@@ -106,137 +108,135 @@ export default function GalleryList({siteId, pageId}) {
   }
 
   return <>
-    {show && canEdit && listItems && <div className={'Editor EditorPane H100'}>
-      {view !== null ? <div className="GalleryDetails H100 CanScrollY Editor position-relative mt-2">
-          <CloseButton
-            className={'position-absolute'}
-            style={{top: '0px', right: '0px'}}
-            onClick={() => setView(null)}
-          />
-          <h5>{view.GalleryName}</h5>
-          <GalleryPanel
-            galleryData={view}
-            onUpdate={(data) => {
-              setView(data);
-              handleUpdate(data);
-            }}
-            onDelete={(data) => {
-              setView(null);
-              handleDelete(data);
-            }}
-          />
-        </div>
-        :
-        <div className={'GalleryList H100'}>
-          <Table
-            hover
-            responsive
-            style={{
-              height: 'auto',
-              flexGrow: 1,
-              overflowY: 'auto'
-            }}
-          >
-            <thead style={{position: 'sticky', top: 0,}}>
-            <tr>
+    {show && canEdit && <div className={'Editor EditorPane H100'}>
+      {listItems ?
+        <Table
+          hover
+          responsive
+          style={{
+            height: 'auto',
+            flexGrow: 1,
+            overflowY: 'auto'
+          }}
+        >
+          <thead style={{position: 'sticky', top: 0,}}>
+          <tr>
+            <th
+              className={'text-nowrap'}
+              onClick={() => onSortBy('GalleryID')}
+              role={'button'}
+            >
+              ID
+              {sortKey === 'GalleryID' && (<span className={'ms-2'}>
+            {sortAscending ? <BsSortDown/> : <BsSortUp/>}
+          </span>)}
+            </th>
+            {!siteId &&
               <th
                 className={'text-nowrap'}
-                onClick={() => onSortBy('GalleryID')}
+                onClick={() => onSortBy('SiteID')}
                 role={'button'}
               >
-                ID
-                {sortKey === 'GalleryID' && (<span className={'ms-2'}>
+                Site ID
+                {sortKey === 'SiteID' && (<span className={'ms-2'}>
             {sortAscending ? <BsSortDown/> : <BsSortUp/>}
           </span>)}
               </th>
+            }
+            <th
+              className={'text-nowrap'}
+              onClick={() => onSortBy('GalleryName')}
+              role={'button'}
+            >
+              Name
+              {sortKey === 'GalleryName' && (<span className={'ms-2'}>
+            {sortAscending ? <BsSortDown/> : <BsSortUp/>}
+          </span>)}
+            </th>
+          </tr>
+          </thead>
+          <tbody>
+          {listItems?.map((item) => (
+            <tr
+              role={"button"}
+              key={item.GalleryID}
+              onClick={() => setView(item)}
+              className={'EditableRow'}
+            >
+              <td>
+                {item.GalleryID}
+              </td>
               {!siteId &&
-                <th
-                  className={'text-nowrap'}
-                  onClick={() => onSortBy('SiteID')}
-                  role={'button'}
-                >
-                  Site ID
-                  {sortKey === 'SiteID' && (<span className={'ms-2'}>
-            {sortAscending ? <BsSortDown/> : <BsSortUp/>}
-          </span>)}
-                </th>
-              }
-              <th
-                className={'text-nowrap'}
-                onClick={() => onSortBy('GalleryName')}
-                role={'button'}
-              >
-                Name
-                {sortKey === 'GalleryName' && (<span className={'ms-2'}>
-            {sortAscending ? <BsSortDown/> : <BsSortUp/>}
-          </span>)}
-              </th>
-            </tr>
-            </thead>
-            <tbody>
-            {listItems?.map((item) => (
-              <tr
-                role={"button"}
-                key={item.GalleryID}
-                onClick={() => setView(item)}
-                className={'EditableRow'}
-              >
                 <td>
-                  {item.GalleryID}
+                  {item.SiteID}
                 </td>
-                {!siteId &&
-                  <td>
-                    {item.SiteID}
-                  </td>
-                }
-                <td className={'d-flex align-items-center position-relative'}>
-                  <OverlayTrigger
-                    delay={{show: 1000, hide: 500}}
-                    overlay={<Tooltip>Edit livestream</Tooltip>}
-                  >
-                    <BsPencil
-                      className={'EditPencil me-2 position-absolute'}
-                      style={{left: '-20px'}}
-                      onClick={(e) => {
-                        setEdit(item);
-                        e.stopPropagation();
-                      }}
-                    />
-                  </OverlayTrigger>
-                  {item.GalleryName}
-                </td>
-              </tr>
-            ))}
-            </tbody>
-          </Table>
-          <Row className="mt-2">
-            <Col>
-              <Button
-                size="sm"
-                variant="primary"
-                onClick={() => setEdit({})}
-              >
-                Add Gallery
-              </Button>
-            </Col>
-          </Row>
-          <FormEditor>
-            <GalleryModal
-              data={edit}
-              siteId={siteId}
-              show={edit !== null}
-              onHide={() => setEdit(null)}
+              }
+              <td className={'d-flex align-items-center position-relative'}>
+                <OverlayTrigger
+                  delay={{show: 1000, hide: 500}}
+                  overlay={<Tooltip>Edit livestream</Tooltip>}
+                >
+                  <BsPencil
+                    className={'EditPencil me-2 position-absolute'}
+                    style={{left: '-20px'}}
+                    onClick={(e) => {
+                      setEdit(item);
+                      e.stopPropagation();
+                    }}
+                  />
+                </OverlayTrigger>
+                {item.GalleryName}
+              </td>
+            </tr>
+          ))}
+          </tbody>
+        </Table>
+        :
+        <ListLoading/>
+      }
+      <Row className="mt-2">
+        <Col>
+          <Button
+            size="sm"
+            variant="primary"
+            onClick={() => setEdit({})}
+          >
+            Add Gallery
+          </Button>
+        </Col>
+      </Row>
+      <GalleryModal
+        data={edit}
+        siteId={siteId}
+        show={edit !== null}
+        onHide={() => setEdit(null)}
+        onUpdate={(data) => {
+          setEdit(null);
+          handleUpdate(data);
+        }}
+        onDelete={(data) => {
+          setEdit(null);
+          handleDelete(data);
+        }}
+      />
+      {view &&
+        <DetailsPanel onHide={() => setView(null)}>
+          <h5>{view.GalleryName}</h5>
+          <div className={'H100 CanScrollY'}>
+            <GalleryPanel
+              galleryData={view}
               onUpdate={(data) => {
-                setEdit(null);
+                setView(data);
                 handleUpdate(data);
               }}
               onDelete={(data) => {
-                setEdit(null);
+                setView(null);
                 handleDelete(data);
               }}
             />
-          </FormEditor>
-        </div>}
+          </div>
+        </DetailsPanel>
+      }
     </div>}
   </>;
 }

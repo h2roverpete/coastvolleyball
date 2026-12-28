@@ -8,6 +8,7 @@ import {useAuth} from "./AuthProvider";
 import {Permission, Resource} from "./Permissions";
 import {usePageContext} from "../ui/content/Page";
 import '../ui/editor/Editor.css';
+import ListLoading from "../ui/editor/ListLoading";
 
 export default function AuthClientList({pageId}) {
 
@@ -99,59 +100,62 @@ export default function AuthClientList({pageId}) {
   }
 
   return (<>
-    {pageData?.PageID === pageId && canEdit && (<div className={'Editor EditorPane'}>
-      <Table
-        hover
-        responsive
-        style={{
-          height: 'auto',
-          flexGrow: 1,
-          overflowY: 'scroll'
-        }}
-      >
-        <thead style={{position: 'sticky', top: 0,}}>
-        <tr>
-          <th
-            className={'text-nowrap'}
-            onClick={() => onSortBy('client_id')}
-            style={{cursor: 'pointer'}}
-          >
-            Client ID
-            {sortKey === 'client_id' && (<span className={'ms-2'}>
+    {pageData?.PageID === pageId && canEdit && (<div className={'Editor EditorPane H100'}>
+      {clients ? <Table
+          hover
+          responsive
+          style={{
+            height: 'auto',
+            flexGrow: 1,
+            overflowY: 'scroll'
+          }}
+        >
+          <thead style={{position: 'sticky', top: 0,}}>
+          <tr>
+            <th
+              className={'text-nowrap'}
+              onClick={() => onSortBy('client_id')}
+              style={{cursor: 'pointer'}}
+            >
+              Client ID
+              {sortKey === 'client_id' && (<span className={'ms-2'}>
             {sortAscending ? <BsSortDown/> : <BsSortUp/>}
           </span>)}
-          </th>
-          <th
-            className={'text-nowrap'}
-            onClick={() => onSortBy('redirect_uri')}
-            style={{cursor: 'pointer'}}
-          >
-            Redirect URI
-            {sortKey === 'redirect_uri' && (<span className={'ms-2'}>
+            </th>
+            <th
+              className={'text-nowrap'}
+              onClick={() => onSortBy('redirect_uri')}
+              style={{cursor: 'pointer'}}
+            >
+              Redirect URI
+              {sortKey === 'redirect_uri' && (<span className={'ms-2'}>
             {sortAscending ? <BsSortDown/> : <BsSortUp/>}
           </span>)}
-          </th>
-        </tr>
-        </thead>
-        <tbody>
-        {clients?.map((client) => (
-          <tr key={client.client_id} className={'EditableRow'}>
-            <td
-              style={{cursor: "pointer"}}
-              onClick={() => handleEdit(client)}
-            >
-              {client.client_id}
-            </td>
-            <td
-              style={{cursor: "pointer"}}
-              onClick={() => handleEdit(client)}
-            >
-              {client.redirect_uri}
-            </td>
+            </th>
           </tr>
-        ))}
-        </tbody>
-      </Table>
+          </thead>
+          <tbody>
+          {clients.map((client) => (
+            <tr key={client.client_id} className={'EditableRow'}>
+              <td
+                style={{cursor: "pointer"}}
+                onClick={() => handleEdit(client)}
+              >
+                {client.client_id}
+              </td>
+              <td
+                style={{cursor: "pointer"}}
+                onClick={() => handleEdit(client)}
+              >
+                {client.redirect_uri}
+              </td>
+            </tr>
+          ))}
+          </tbody>
+        </Table>
+        :
+        <ListLoading/>
+      }
       <Row className="mt-2">
         <Col>
           <Button

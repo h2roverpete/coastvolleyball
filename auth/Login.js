@@ -9,6 +9,7 @@ import {useCookies} from "react-cookie";
 import {useRestApi} from "../api/RestApi";
 import {Button, Col, Form, Row, Spinner} from "react-bootstrap";
 import {isValidEmail, isValidPassword} from "../util/Validators";
+import SpinnerButton from "../ui/editor/SpinnerButton";
 
 /**
  * Login UI component.
@@ -143,16 +144,15 @@ export default function Login() {
             <Row>
               <Col sm={labelCols}></Col>
               <Col>
-                <Button className={'mt-2'} type="submit" variant="primary" disabled={busy || !email || !password}>
-                  <div style={{display: 'grid', placeItems: 'center'}}>
-                    <div style={{
-                      gridArea: '1/1',
-                      visibility: !busy ? 'visible' : 'hidden'
-                    }}>Log In
-                    </div>
-                    <Spinner size="sm" style={{gridArea: '1/1', visibility: busy ? 'visible' : 'hidden'}}/>
-                  </div>
-                </Button>
+                <SpinnerButton
+                  showSpinner={busy}
+                  type="submit"
+                  variant="primary"
+                  disabled={busy || !email || !password}
+                  className={'mt-2'}
+                >
+                  Log In
+                </SpinnerButton>
               </Col>
             </Row>
           </form>

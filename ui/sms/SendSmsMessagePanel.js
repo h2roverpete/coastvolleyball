@@ -3,13 +3,13 @@ import {useEffect, useMemo, useRef, useState} from "react";
 import {useAuth} from "../../auth/AuthProvider";
 import {useRestApi} from "../../api/RestApi";
 import {useSiteContext} from "../content/Site";
-import './TextMessagePreview.css';
 import SmsMessagePreview from "./SmsMessagePreview";
 import SmsSubscriberList from "./SmsSubscriberList";
 import {useFormData} from "../editor/FormEditor";
-import './SendSmsMessagePanel.css';
 import {Permission, Resource} from "../../auth/Permissions";
 import FileDropTarget, {DropState} from "../editor/FileDropTarget";
+import '../editor/Editor.css';
+import SpinnerButton from "../editor/SpinnerButton";
 
 /**
  * Display the fields for sending an SMS message.
@@ -223,13 +223,13 @@ export default function SendSmsMessagePanel({campaign}) {
           <Row><Col className={"small text-secondary"}>End your message with punctuation (.?!) to ensure
             readability.</Col></Row>
           <Row className={'mt-2'}><Col>
-            <Button
-              style={{width: '150px'}}
+            <SpinnerButton
+              showSpinner={changingImage}
               variant={"secondary"}
               onClick={() => mmsFiles?.length > 0 ? handleDeleteFile(mmsFiles[0]) : dropRef.current.selectFile()}
             >
-              {changingImage ? <Spinner size="sm"/> : <>{mmsFiles?.length > 0 ? <>Remove</> : <>Add an</>} Image</>}
-            </Button>
+              {mmsFiles?.length > 0 ? <>Remove</> : <>Add an</>} Image
+            </SpinnerButton>
           </Col></Row>
           <SmsMessagePreview
             campaign={campaign}

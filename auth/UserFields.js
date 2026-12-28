@@ -7,7 +7,6 @@ import {useSiteContext} from "../ui/content/Site";
 import {useRestApi} from "../api/RestApi";
 import {useAuth} from "./AuthProvider";
 import {Resource, Permission, ResourcePermissions} from "./Permissions";
-import './UserFields.css';
 
 const PhoneNumberField = lazy(() => import("../ui/forms/PhoneNumberField"));
 
@@ -105,7 +104,7 @@ export default function UserFields({data, siteId, onCancel, onDelete, onUpdate, 
 
   const labelCols = 3;
   return (<Suspense>
-    <div className={'UserFields'}>
+    <div className={'UserFields H100 CanScrollY'}>
       {resetPassword && <Row className={'mt-4'}>
         <Col className={'mt-1 text-danger'}>
           Please enter a new password below.

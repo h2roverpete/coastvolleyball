@@ -1,7 +1,7 @@
 import {useCallback, useEffect, useMemo, useState} from "react";
 import {useRestApi} from "framework/api/RestApi";
 import {BsPencil, BsSortDown, BsSortUp} from "react-icons/bs";
-import {Button, CloseButton, Col, Modal, OverlayTrigger, Row, Table, Tooltip} from "react-bootstrap";
+import {Button, CloseButton, Col, Modal, OverlayTrigger, Row, Spinner, Table, Tooltip} from "react-bootstrap";
 import SiteFields from "framework/ui/editor/SiteFields";
 import FormEditor from "framework/ui/editor/FormEditor";
 import {useAuth} from "framework/auth/AuthProvider";
@@ -10,6 +10,8 @@ import {Link} from "react-router";
 import {usePageContext} from "framework/ui/content/Page";
 import PageList from "./PageList";
 import './Editor.css'
+import ListLoading from "./ListLoading";
+import DetailsPanel from "./DetailsPanel";
 
 export default function SiteList({pageId}) {
 
@@ -19,7 +21,7 @@ export default function SiteList({pageId}) {
   const {hasPermission} = useAuth();
 
   // states
-  const [sites, setSites] = useState([]);
+  const [sites, setSites] = useState(/** @type {[SiteData]} */ null);
   const [sortKey, setSortKey] = useState('SiteID');
   const [sortAscending, setSortAscending] = useState(true);
   const [editSite, setEditSite] = useState(/** @type {SiteData} */null);
@@ -56,7 +58,9 @@ export default function SiteList({pageId}) {
   }, [Sites, setSites, sortFunction]);
 
   useEffect(() => {
-    setSites(prevValue => [...prevValue.sort(sortFunction)]);
+    if (sites) {
+      setSites(prevValue => [...prevValue.sort(sortFunction)]);
+    }
   }, [sortKey, sortAscending, sortFunction]);
 
   function onSortBy(key) {
@@ -109,126 +113,118 @@ export default function SiteList({pageId}) {
   }
 
   return (<>
-    {show && canEdit && <div className="Editor EditorPane H100">
-      {viewSite ? <div className="SitePages H100 position-relative mt-2">
-          <CloseButton
-            className={'position-absolute'}
-            style={{top: '0px', right: '0px'}}
-            onClick={() => setViewSite(null)}
-          />
-          <h5>{viewSite.SiteName}</h5>
-          <PageList siteData={viewSite}/>
-        </div> :
-        <>
-          <Table
-            hover
-            responsive
-            style={{
-              height: 'auto',
-              flexGrow: 1,
-              overflowY: 'scroll'
-            }}
-          >
-            <thead style={{position: 'sticky', top: 0,}}>
-            <tr>
-              <th
-                className={'text-nowrap'}
-                onClick={() => onSortBy('SiteID')}
-                style={{cursor: 'pointer'}}
-              >
-                ID
-                {sortKey === 'SiteID' && (<span className={'ms-2'}>
+    {show && canEdit && <div className="Editor EditorPane H100 position-relative">
+      {sites ? <Table
+          hover
+          responsive
+          style={{
+            height: 'auto',
+            flexGrow: 1,
+            overflowY: 'scroll'
+          }}
+        >
+          <thead style={{position: 'sticky', top: 0,}}>
+          <tr>
+            <th
+              className={'text-nowrap'}
+              onClick={() => onSortBy('SiteID')}
+              style={{cursor: 'pointer'}}
+            >
+              ID
+              {sortKey === 'SiteID' && (<span className={'ms-2'}>
             {sortAscending ? <BsSortDown/> : <BsSortUp/>}
           </span>)}
-              </th>
-              <th
-                className={'text-nowrap'}
-                onClick={() => onSortBy('SiteName')}
-                style={{cursor: 'pointer'}}
-              >
-                Site Name
-                {sortKey === 'SiteName' && (<span className={'ms-2'}>
+            </th>
+            <th
+              className={'text-nowrap'}
+              onClick={() => onSortBy('SiteName')}
+              style={{cursor: 'pointer'}}
+            >
+              Site Name
+              {sortKey === 'SiteName' && (<span className={'ms-2'}>
             {sortAscending ? <BsSortDown/> : <BsSortUp/>}
           </span>)}
-              </th>
-              <th
-                className={'text-nowrap'}
-                onClick={() => onSortBy('SiteRootUrl')}
-                style={{cursor: 'pointer'}}
-              >
-                Root URL
-                {sortKey === 'SiteRootUrl' && (<span className={'ms-2'}>
+            </th>
+            <th
+              className={'text-nowrap'}
+              onClick={() => onSortBy('SiteRootUrl')}
+              style={{cursor: 'pointer'}}
+            >
+              Root URL
+              {sortKey === 'SiteRootUrl' && (<span className={'ms-2'}>
             {sortAscending ? <BsSortDown/> : <BsSortUp/>}
           </span>)}
-              </th>
+            </th>
+          </tr>
+          </thead>
+          <tbody>
+          {sites?.map((site) => (
+            <tr
+              key={site.SiteID}
+              className={'EditableRow'}
+              onClick={() => setViewSite(site)}
+            >
+              <td
+                style={{cursor: "pointer"}}
+              >
+                {site.SiteID}
+              </td>
+              <td
+                style={{cursor: "pointer"}}
+                className={'d-flex flex-row align-items-center position-relative'}
+              >
+                <OverlayTrigger
+                  delay={{show: 1000}}
+                  overlay={<Tooltip>Edit site properties.</Tooltip>}
+                >
+                  <BsPencil
+                    className={'EditPencil me-2 position-absolute'}
+                    style={{left: '-20px'}}
+                    onClick={(e) => {
+                      onEditSite(site);
+                      e.stopPropagation();
+                    }}
+                  />
+                </OverlayTrigger>
+                <OverlayTrigger
+                  delay={{show: 1000}}
+                  overlay={<Tooltip>View site pages.</Tooltip>}
+                >
+                  <div>{site.SiteName ? site.SiteName : '(No name)'}</div>
+                </OverlayTrigger>
+              </td>
+              <td>
+                {site.SiteRootUrl ?
+                  <OverlayTrigger
+                    delay={{show: 1000}}
+                    overlay={<Tooltip>Browse in a new window.</Tooltip>}
+                  >
+                    <Link to={site.SiteRootUrl} target={'blank'}>{site.SiteRootUrl}</Link>
+                  </OverlayTrigger>
+                  :
+                  <>(No URL)</>
+                }
+              </td>
             </tr>
-            </thead>
-            <tbody>
-            {sites?.map((site) => (
-              <tr
-                key={site.SiteID}
-                className={'EditableRow'}
-                onClick={() => setViewSite(site)}
-              >
-                <td
-                  style={{cursor: "pointer"}}
-                >
-                  {site.SiteID}
-                </td>
-                <td
-                  style={{cursor: "pointer"}}
-                  className={'d-flex flex-row align-items-center position-relative'}
-                >
-                  <OverlayTrigger
-                    delay={{show: 1000}}
-                    overlay={<Tooltip>Edit site properties.</Tooltip>}
-                  >
-                    <BsPencil
-                      className={'EditPencil me-2 position-absolute'}
-                      style={{left: '-20px'}}
-                      onClick={(e) => {
-                        onEditSite(site);
-                        e.stopPropagation();
-                      }}
-                    />
-                  </OverlayTrigger>
-                  <OverlayTrigger
-                    delay={{show: 1000}}
-                    overlay={<Tooltip>View site pages.</Tooltip>}
-                  >
-                    <div>{site.SiteName ? site.SiteName : '(No name)'}</div>
-                  </OverlayTrigger>
-                </td>
-                <td>
-                  {site.SiteRootUrl ?
-                    <OverlayTrigger
-                      delay={{show: 1000}}
-                      overlay={<Tooltip>Browse in a new window.</Tooltip>}
-                    >
-                      <Link to={site.SiteRootUrl} target={'blank'}>{site.SiteRootUrl}</Link>
-                    </OverlayTrigger>
-                    :
-                    <>(No URL)</>
-                  }
-                </td>
-              </tr>
-            ))}
-            </tbody>
-          </Table>
-          <Row className="mt-2">
-            <Col>
-              <Button
-                size="sm"
-                variant="primary"
-                onClick={() => onAddSite()}
-              >
-                Add Site
-              </Button>
-            </Col>
-          </Row>
-        </>}
+          ))}
+          </tbody>
+        </Table>
+        :
+        <ListLoading/>
+      }
+      <Row className="mt-2">
+        <Col>
+          <Button
+            size="sm"
+            variant="primary"
+            onClick={() => onAddSite()}
+          >
+            Add Site
+          </Button>
+        </Col>
+      </Row>
       <Modal show={editSite !== null}>
-        <Modal.Body className={'Editor'}>
+        <Modal.Body>
           <FormEditor>
             <SiteFields
               siteData={editSite}
@@ -240,6 +236,12 @@ export default function SiteList({pageId}) {
           </FormEditor>
         </Modal.Body>
       </Modal>
+      {viewSite &&
+        <DetailsPanel onHide={() => setViewSite(null)}>
+          <h5>{viewSite.SiteName}</h5>
+          <PageList siteData={viewSite}/>
+        </DetailsPanel>
+      }
     </div>}
   </>);
 }

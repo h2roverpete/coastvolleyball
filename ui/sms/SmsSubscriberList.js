@@ -5,9 +5,9 @@ import {useRestApi} from "../../api/RestApi";
 import {useSiteContext} from "../content/Site";
 import SmsSubscriberModal from "./SmsSubscriberModal";
 import FormEditor from "../editor/FormEditor";
-import './SmsSubscriberList.css';
 import {useAuth} from "../../auth/AuthProvider";
 import {Permission, Resource} from "../../auth/Permissions";
+import '../editor/Editor.css';
 
 /**
  * @typedef ListAPI<T>
@@ -169,29 +169,21 @@ export default function SmsSubscriberList(
 
   return <>{hasAdminPermission && <>
     {showFilter && <Row className={'mb-3'}>
-      <Col className={'d-flex text-nowrap align-items-center mt-3'}>
+      <Col className={'d-flex text-nowrap align-items-center'}>
         <span className={'me-3'}>Filter by:</span>
         <Form.Control
+          type={'search'}
           size={'sm'}
           name={'filter'}
           value={filter || ''}
           onChange={(e) => setFilter(e.target.value)}
         />
-        <Button
-          variant={'secondary'}
-          size={'sm'}
-          className={'ms-3 me-3'}
-          onClick={() => setFilter('')}
-          disabled={!filter}
-        >Clear
-        </Button>
       </Col>
     </Row>}
-    <div className={'SmsSubscriberList'}>
+    <div className={'SmsSubscriberList H100'}>
       <Table
         hover={true}
         responsive
-        className={"SmsSubscriberList"}
       >
         <thead style={{position: 'sticky', top: 0,}}>
         <tr>

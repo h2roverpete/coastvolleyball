@@ -16,6 +16,7 @@ import {useRestApi} from "../../api/RestApi";
 import {useSiteContext} from "../content/Site";
 import {BsSortDown, BsSortUp, BsEnvelope} from "react-icons/bs";
 import '../editor/Editor.css';
+import SpinnerButton from "../editor/SpinnerButton";
 
 export default function GuestManagement({guestBookId, data}) {
 
@@ -138,17 +139,16 @@ export default function GuestManagement({guestBookId, data}) {
   }
 
   return <>
-    {guestBookData && canEdit && (<div className={'GuestManagement H100'}>
-      <Row className="m-2">
+    {guestBookData && canEdit && (<div className={'GuestManagement H100 mt-2'}>
+      <Row>
         <Form.Label
-          column={'sm'}
-          sm={2}
+          column={true}
           htmlFor="SearchText"
-          className="text-nowrap"
+          className="text-nowrap col-2 col-sm-1"
         >
-          Search For
+          Search:
         </Form.Label>
-        <Col className="mt-2 mt-sm-0">
+        <Col className={'col-xs-auto'}>
           <Form.Control
             type="search"
             name={"SearchText"}
@@ -159,16 +159,17 @@ export default function GuestManagement({guestBookId, data}) {
             onChange={(e) => setSearchText(e.target.value)}
           />
         </Col>
-        <Col sm={'auto'} className="mt-3 mt-sm-0">
-          <Button
+        <Col className={'col-sm-2'}>
+          <SpinnerButton
+            showSpinner={searching}
             variant="primary"
             size="sm"
             onClick={onSearch}
             style={{width: '80px'}}
             disabled={searching}
           >
-            {searching ? <Spinner size={'sm'}/> : <>Search</>}
-          </Button>
+            Search
+          </SpinnerButton>
         </Col>
       </Row>
       {searchResults.length > 0 && (<>
@@ -221,7 +222,7 @@ export default function GuestManagement({guestBookId, data}) {
           {searchResults.map((item, index) => (
             <tr
               key={item.GuestID}
-              className={'GuestRow'}
+              className={'GuestRow EditableRow'}
               onClick={() => setGuestIndex(index)}
             >
               <td>{item.FirstName} {item.LastName}</td>
