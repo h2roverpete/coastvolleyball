@@ -90,6 +90,7 @@
 .Editor .nav-tabs button.nav-link {
   padding: 0.4rem 0.8rem;
   background-color: rgba(var(--editor-bg-rgb), 0.5) !important;
+  border-bottom-color: var(--editor-border-color) !important;
 }
 
 /* active tab */
