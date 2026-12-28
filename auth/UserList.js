@@ -221,7 +221,13 @@ export default function UserList({siteId, pageId}) {
       <DetailsPanel onHide={() => setEdit(null)}>
         <h5>{edit.UserName}</h5>
         <FormEditor>
-          <UserFields data={edit} onDelete={handleDelete} onUpdate={handleUpdate} onCancel={()=>setEdit(null)} />
+          <UserFields
+            siteId={siteId}
+            data={edit}
+            onDelete={handleDelete}
+            onUpdate={handleUpdate}
+            onCancel={()=>setEdit(null)}
+          />
         </FormEditor>
       </DetailsPanel>
     }
