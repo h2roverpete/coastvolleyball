@@ -1,0 +1,13 @@
+.UserMenu .dropdown-toggle::after,
+.UserMenu .dropdown-toggle::before {
+  display: none !important;
+}
+
+.UserMenuContainer {
+  height: 100%;
+  margin-top:auto;
+}
+
+.UserMenu svg {
+  /*margin-bottom:12px;*/
+}

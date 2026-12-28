@@ -10,4 +10,5 @@ div.Page {
   padding-top: var(--navbar-height); /* room for navbar */
   overflow-x: hidden;
   overflow-y: hidden;
+  background-color: var(--page-background-color);
 }

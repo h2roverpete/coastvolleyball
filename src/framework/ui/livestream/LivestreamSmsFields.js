@@ -5,7 +5,6 @@ import {useRestApi} from "../../api/RestApi";
 import {useSiteContext} from "../content/Site";
 import {useFormData} from "../editor/FormEditor";
 import {isValidUrl} from "../../util/Validators";
-import './LIvestreamSmsFields.css';
 
 export default function LivestreamSmsFields({livestreamData}) {
 

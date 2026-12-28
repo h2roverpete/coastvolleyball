@@ -31,7 +31,7 @@ export default function LivestreamAdminPage() {
     }
   }, [location, setLivestreamId]);
 
-  return <>{canView ? <div className={'PageSection Editor'}>
+  return <>{canView ? <div className={'Editor H100'}>
       {livestreamId > 0 ?
         <Suspense><LivestreamPanel livestreamId={livestreamId}/></Suspense>
         : <>{livestreamId === 0 &&

@@ -2,11 +2,45 @@
 div.PageContent {
   width: 100%;
   height: 100%;
-  padding: 20px 20px 80px 20px; /* content display margin */
+  padding: 20px 20px 80px 20px;
   display: flex;
   flex-direction: column;
   overflow-x: hidden;
   overflow-y: auto; /* this is where page vertical scrolling happens */
+  scrollbar-gutter: stable both-edges;
+}
+
+@media (pointer: fine) {
+  div.PageContent {
+    padding-left: 0; /* scrollbar gutter handles left and right */
+    padding-right: 0; /* scrollbar gutter handles left and right */
+  }
+}
+
+/* scrollbar size */
+div.PageContent::-webkit-scrollbar {
+  width: 20px; /* also provides content padding because of scrollbar-gutter value */
+  height: 20px; /* also provides content padding because of scrollbar-gutter value */
+}
+
+/* scrollbar track */
+div.PageContent::-webkit-scrollbar-track {
+  background-color: transparent;
+  margin-bottom:70px;
+}
+
+/* scrollbar thumb */
+div.PageContent::-webkit-scrollbar-thumb {
+  border-radius: 12px;
+  background-color: rgba(var(--bs-body-color-rgb), 0.15);
+  /* Creates 4px of "margin" on the left and right */
+  border: 6px solid transparent;
+  background-clip: content-box;
+}
+
+/* scrollbar thumb hover */
+div.PageContent::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(var(--bs-body-color-rgb), 0.5);
 }
 
 /* Loading indicator before content appears */
@@ -17,11 +51,29 @@ div.PageLoading {
   display: flex;
   justify-content: center;
   align-items: center;
+  color: var(--bs-heading-color);
+  position: absolute;
 }
 
 /* bootstrap xs width */
 @media (max-width: 575px) {
+  div.PageContent::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+  div.PageContent::-webkit-scrollbar-thumb {
+    border-radius: 8px;
+    border: 4px solid transparent;
+    background-clip: content-box;
+  }
   div.PageContent {
-    padding: 10px 10px 60px 10px; /* small screen margin */
+    padding: 12px 12px 80px 12px; /* small screen padding, scrollbar gutter handles left and right */
+  }
+
+  @media (pointer: fine) {
+    div.PageContent {
+      padding-left: 0; /* scrollbar gutter handles left and right */
+      padding-right: 0; /* scrollbar gutter handles left and right */
+    }
   }
 }

@@ -1,6 +1,7 @@
 /* Breadcrumb indicator for navigation */
 ol.breadcrumb {
-  font-size: calc(0.8rem + 0.5dvw);
+  border-color: var(--bs-border-color);
+  font-size: 1rem !important;
 }
 
 /* breadcrumb delimiters */

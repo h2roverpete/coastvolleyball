@@ -15,7 +15,8 @@ import {useAuth} from "../../auth/AuthProvider";
 import {useRestApi} from "../../api/RestApi";
 import {useSiteContext} from "../content/Site";
 import {BsSortDown, BsSortUp, BsEnvelope} from "react-icons/bs";
-import "./GuestManagement.css";
+import '../editor/Editor.css';
+import SpinnerButton from "../editor/SpinnerButton";
 
 export default function GuestManagement({guestBookId, data}) {
 
@@ -138,17 +139,16 @@ export default function GuestManagement({guestBookId, data}) {
   }
 
   return <>
-    {guestBookData && canEdit && (<>
-      <Row className="mt-2">
+    {guestBookData && canEdit && (<div className={'GuestManagement H100 mt-2'}>
+      <Row>
         <Form.Label
-          column={'sm'}
-          sm={2}
+          column={true}
           htmlFor="SearchText"
-          className="text-nowrap"
+          className="text-nowrap col-2 col-sm-1"
         >
-          Search For
+          Search:
         </Form.Label>
-        <Col className="mt-2 mt-sm-0">
+        <Col className={'col-xs-auto'}>
           <Form.Control
             type="search"
             name={"SearchText"}
@@ -159,41 +159,27 @@ export default function GuestManagement({guestBookId, data}) {
             onChange={(e) => setSearchText(e.target.value)}
           />
         </Col>
-        <Col sm={'auto'} className="mt-3 mt-sm-0">
-          <Button
+        <Col className={'col-sm-2'}>
+          <SpinnerButton
+            showSpinner={searching}
             variant="primary"
             size="sm"
             onClick={onSearch}
             style={{width: '80px'}}
             disabled={searching}
           >
-            {searching ? <Spinner size={'sm'}/> : <>Search</>}
-          </Button>
+            Search
+          </SpinnerButton>
         </Col>
       </Row>
       {searchResults.length > 0 && (<>
         <Table
           hover
           responsive
-          style={{
-            height: 'auto',
-            flexGrow: 1,
-            overflowY: 'scroll'
-          }}
-          className="mt-2"
+          className="GuestList"
         >
           <thead style={{position: 'sticky', top: 0,}}>
           <tr>
-            <th
-              className={'text-nowrap'}
-              onClick={() => onSortBy('GuestID')}
-              style={{cursor: 'pointer'}}
-            >
-              ID
-              {sortKey === 'GuestID' && (<span className={'ms-2'}>
-            {sortAscending ? <BsSortDown/> : <BsSortUp/>}
-          </span>)}
-            </th>
             <th
               className={'text-nowrap'}
               onClick={() => onSortBy('LastName')}
@@ -236,10 +222,9 @@ export default function GuestManagement({guestBookId, data}) {
           {searchResults.map((item, index) => (
             <tr
               key={item.GuestID}
-              className={'GuestRow'}
+              className={'GuestRow EditableRow'}
               onClick={() => setGuestIndex(index)}
             >
-              <td>{item.GuestID}</td>
               <td>{item.FirstName} {item.LastName}</td>
               <td>{item.Email}</td>
               <td>{item.Created ? (new Date(item.Created)).toLocaleDateString() : `(none)`}</td>
@@ -320,7 +305,7 @@ export default function GuestManagement({guestBookId, data}) {
           </ModalBody>
         </Modal>
       </>)}
-    </>)}
+    </div>)}
   </>;
 }
 

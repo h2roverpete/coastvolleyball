@@ -11,4 +11,7 @@ div.Fullscreen {
 }
 
 div.FullscreenContainer {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
 }

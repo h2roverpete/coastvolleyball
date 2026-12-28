@@ -25,8 +25,8 @@ export default function UserPanel({data}) {
   },[data,site,setSite,Sites,showErrorAlert]);
 
   const labelCols = 4;
-  return <Container>
-    {data && <div className={'small'}>
+  return <>
+    {data && <>
       <Row>
         <Col sm={labelCols}>
           User ID
@@ -69,6 +69,6 @@ export default function UserPanel({data}) {
           </Col>
         </Row>
       )}
-    </div>}
-  </Container>;
+    </>}
+  </>;
 }

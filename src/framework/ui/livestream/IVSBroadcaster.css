@@ -18,14 +18,36 @@ div.IVSBroadcaster {
   width: min(100cqw, calc(100cqh * (var(--aspect-ratio))));
 }
 
-div.IVSBroadcasterFrame ul.dropdown-menu {
-  padding: 0;
+div.IVSBroadcaster canvas {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  background-color: black;
 }
 
-div.IVSBroadcasterFrame li.dropdown-item {
-  padding: 4px 22px;
-  margin: 0;
-  font-size: 11pt !important;
+div.IVSBroadcasterFrame div.CameraStatus {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 10px;
+  color: white !important;
+  text-shadow: 1px 1px 0 black;
+}
+
+div.IVSBroadcasterFrame .dropdown-menu {
+  background-color: #0008;
+  border-color: #fff8
+}
+
+div.IVSBroadcasterFrame .dropdown-menu .dropdown-item.checked::before,
+div.IVSBroadcasterFrame .dropdown-item {
+  color: white !important;
+}
+
+div.IVSBroadcasterFrame .dropdown-menu .dropdown-item.checked:hover::before,
+div.IVSBroadcasterFrame .dropdown-item:hover {
+  color: black !important;
+  background-color: white !important;
 }
 
 div.IVSBroadcasterFrame div.SettingsPanel {
@@ -64,11 +86,5 @@ div.IVSBroadcasterFrame svg {
 div.IVSBroadcasterFrame svg.SettingsIcon {
   width: 20px;
   height: auto;
-}
-
-div.IVSBroadcasterFrame svg.MenuCheck {
-  position: absolute;
-  top: 50%;
-  left: 4px;
-  translate: 0 -50%;
+  color: white !important;
 }

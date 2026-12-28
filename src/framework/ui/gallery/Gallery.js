@@ -60,7 +60,6 @@ export default function Gallery({gallerySite, gallery, galleryPhotos, onPhotoCha
         fadeEffect={{
           crossFade: true
         }}
-        allowTouchMove={false}
         speed={600}
         onSlideChange={handleSlideChange}
         slidesPerView={1}
@@ -91,42 +90,44 @@ export default function Gallery({gallerySite, gallery, galleryPhotos, onPhotoCha
           </SwiperSlide>
         )}
       </Swiper>
-      <BsChevronLeft
-        role={'button'}
-        className={`Gallery${gallery.GalleryID} GalleryNavigationControl GalleryArrowLeft${isPlaying ? ' Autoplay' : ''}`}
-      />
-      <BsChevronRight
-        role={'button'}
-        className={`Gallery${gallery.GalleryID} GalleryNavigationControl GalleryArrowRight${isPlaying ? ' Autoplay' : ''}`}
-      />
-      {swiperRef.current?.autoplay.running ?
-        <BsPause
-          className={'GalleryNavigationControl GalleryPause'}
+      <div className={`ImageControls`}>
+        <BsChevronLeft
           role={'button'}
-          onClick={togglePlayback}
+          className={`Gallery${gallery.GalleryID} GalleryNavigationControl GalleryArrowLeft${isPlaying ? ' Autoplay' : ''}`}
         />
-        :
-        <BsPlay
-          className={'GalleryNavigationControl GalleryPlay'}
+        <BsChevronRight
           role={'button'}
-          onClick={togglePlayback}
+          className={`Gallery${gallery.GalleryID} GalleryNavigationControl GalleryArrowRight${isPlaying ? ' Autoplay' : ''}`}
         />
-      }
-      {fullscreenApi && <>
-        {fullscreenApi.isFullscreen ?
-          <BsFullscreenExit
-            className={'GalleryNavigationControl GalleryFullscreen'}
+        {swiperRef.current?.autoplay.running ?
+          <BsPause
+            className={'GalleryNavigationControl GalleryPause'}
             role={'button'}
-            onClick={fullscreenApi.exitFullscreen}
+            onClick={togglePlayback}
           />
           :
-          <BsFullscreen
-            className={'GalleryNavigationControl GalleryFullscreen'}
+          <BsPlay
+            className={'GalleryNavigationControl GalleryPlay'}
             role={'button'}
-            onClick={fullscreenApi.requestFullscreen}
+            onClick={togglePlayback}
           />
         }
-      </>}
+        {fullscreenApi && <>
+          {fullscreenApi.isFullscreen ?
+            <BsFullscreenExit
+              className={'GalleryNavigationControl GalleryFullscreen'}
+              role={'button'}
+              onClick={fullscreenApi.exitFullscreen}
+            />
+            :
+            <BsFullscreen
+              className={'GalleryNavigationControl GalleryFullscreen'}
+              role={'button'}
+              onClick={fullscreenApi.requestFullscreen}
+            />
+          }
+        </>}
+      </div>
     </>, portalHost)}
   </Fullscreen>}</>
 }

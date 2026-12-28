@@ -7,5 +7,11 @@ li.country:hover{
 div.flag-dropdown,
 input.form-control.phone {
   border-color: var(--bs-border-color) !important;
-  font-family: var(--bs-body-font-family) !important;
+  font-family: var(--bs-body-font-family), sans-serif !important;
+  font-size: 1rem !important;
+}
+
+input.form-control.phone {
+  padding-top: 0.375rem !important;
+  padding-bottom: 0.375rem !important;
 }

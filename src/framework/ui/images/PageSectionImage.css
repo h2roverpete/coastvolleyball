@@ -1,0 +1,72 @@
+div.SectionImageFrame {
+  --image-margin: 10px; /* default image margin */
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: var(--image-margin);
+}
+
+div.SectionImageFrame.above.left {
+  margin-right: auto
+}
+
+div.SectionImageFrame.above.right {
+  margin-left: auto
+}
+
+div.SectionImageFrame.beside.left {
+  float: left;
+  position: relative;
+  margin-right: var(--image-margin);
+}
+
+div.SectionImageFrame.beside.right {
+  float: right;
+  position: relative;
+  margin-left: var(--image-margin);
+}
+
+div.SectionImageFrame.center {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+div.ImageControls {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  right: 0;
+}
+
+/* let SectionImageFrame width control image size in layouts */
+img.SectionImage {
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
+}
+
+/* image fills container when fullscreen */
+.Fullscreen img.SectionImage {
+  object-fit: contain; /* maintain natural aspect ratio when frame is stretched */
+  width: 100cqw;
+  height: 100cqh;
+}
+
+svg.FullscreenControl {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  color: white;
+  filter: drop-shadow(1px 1px 0.5px black);
+  padding: 10px;
+  height: calc(35px + 0.5dvw);
+  width: auto;
+  visibility: hidden;
+}
+
+svg.FullscreenControl.Visible {
+  visibility: visible;
+}

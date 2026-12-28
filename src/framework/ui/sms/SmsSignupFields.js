@@ -6,6 +6,7 @@ import {useSiteContext} from "../content/Site";
 import './SmsSignupFields.css';
 import {isValidEmail} from "../../util/Validators";
 import EmailField from "../forms/EmailField";
+import SpinnerButton from "../editor/SpinnerButton";
 
 const PhoneNumberField = lazy(() => import("../forms/PhoneNumberField"));
 
@@ -258,18 +259,14 @@ export default function SmsSignupFields({campaign, smsCampaignId, onSubmit, extr
         }
         <Row className="form-group mt-4">
           <Col>
-            <Button
+            <SpinnerButton
+              showSpinner={submitting}
               variant={'primary'}
               disabled={!isDataValid()}
               onClick={(e) => handleSubmit(e)}
-              style={{width: '100px'}}
             >
-              {submitting ?
-                <Spinner size={'sm'}/>
-                :
-                <>{smsCampaignConfig?.CampaignSubmitButton ? <>{smsCampaignConfig.CampaignSubmitButton}</> : <>Submit</>}</>
-              }
-            </Button>
+              {smsCampaignConfig?.CampaignSubmitButton ? <>{smsCampaignConfig.CampaignSubmitButton}</> : <>Submit</>}
+            </SpinnerButton>
           </Col>
           {onCancel && <Col className={'d-flex justify-content-end'}><Button variant={'secondary'}
                                                                              onClick={onCancel}>Cancel</Button></Col>}

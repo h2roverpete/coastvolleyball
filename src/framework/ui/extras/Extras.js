@@ -70,9 +70,9 @@ export default function Extras({extras}) {
     moveExtraUp: handleMoveUp,
     moveExtraDown: handleMoveDown,
   }}>
-    <div className="Extras">
+    {extras?.length > 0 && <div className="Extras">
       <div className="ExtrasRow m-0 justify-content-start align-items-start d-flex flex-column w-100">
-        {extras?.map((extra, index) => (<React.Fragment key={extra.ExtraID + '_' + extra.Modified}>
+        {extras.map((extra, index) => (<React.Fragment key={extra.ExtraID + '_' + extra.Modified}>
             {extra.ExtraType === 'guestbook' && <Suspense>
               <GuestBook
                 guestBookId={extra.GuestBookID}
@@ -115,7 +115,7 @@ export default function Extras({extras}) {
         )
         }
       </div>
-    </div>
+    </div>}
   </ExtrasContext>)
 }
 

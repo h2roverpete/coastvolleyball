@@ -6,6 +6,7 @@ import {useRestApi} from "../../api/RestApi";
 import {BsStars} from "react-icons/bs";
 import CrudButtons from "./CrudButtons";
 import {usePageContext} from "../content/Page";
+import SpinnerButton from "./SpinnerButton";
 
 export default function PageFields({data, pageId, siteId, onUpdate, onDelete, onCancel}) {
 
@@ -71,6 +72,7 @@ export default function PageFields({data, pageId, siteId, onUpdate, onDelete, on
       .then((result) => {
         setDeleting(false);
         Outline.deletePage(formData.edits.PageID);
+        setShowDeleteConfirmation(false);
         onDelete?.(result);
       })
       .catch(e => {
@@ -107,15 +109,16 @@ export default function PageFields({data, pageId, siteId, onUpdate, onDelete, on
   }
 
   const extraButtons = <>{formData?.edits.PageID &&
-    <Button
+    <SpinnerButton
       className="me-2"
       size={'sm'}
       style={{width: '100px'}}
       variant={'secondary'}
       onClick={handleDescribe}
+      showSpinner={describing}
     >
-      {describing ? <Spinner size={'sm'}/> : <span><BsStars size={'15'} className={'me-1'}/>Describe</span>}
-    </Button>
+      <BsStars size={'15'} className={'me-1 me-0-sm'}/><span className={'d-none d-sm-inline'}>Describe</span>
+    </SpinnerButton>
   }</>;
 
   return (<Form>
@@ -270,6 +273,7 @@ export default function PageFields({data, pageId, siteId, onUpdate, onDelete, on
     <CrudButtons
       size={'sm'}
       keyName={'PageID'}
+      type={'Page'}
       onUpdate={handleUpdate}
       isDataValid={isDataValid}
       onDelete={() => setShowDeleteConfirmation(true)}
@@ -285,10 +289,9 @@ export default function PageFields({data, pageId, siteId, onUpdate, onDelete, on
         <div>Are you sure you want to delete this page? This action can't be undone.</div>
         <div className={'mt-4 d-flex justify-content-end align-items-center gap-4'}>
           <Button size="sm" variant="secondary" onClick={() => setShowDeleteConfirmation(false)}>Cancel</Button>
-          <Button size="sm" variant="danger" onClick={() => {
-            setShowDeleteConfirmation(false);
+          <SpinnerButton showSpinner={deleting} size="sm" variant="danger" onClick={() => {
             handleDelete();
-          }}>Delete</Button>
+          }}>Delete</SpinnerButton>
         </div>
       </Modal.Body>
     </Modal>

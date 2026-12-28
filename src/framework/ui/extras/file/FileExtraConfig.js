@@ -7,6 +7,7 @@ import FileExtraFields from "./FileExtraFields";
 import {useSiteContext} from "../../content/Site";
 import {Button, Spinner} from "react-bootstrap";
 import {BsStars} from "react-icons/bs";
+import SpinnerButton from "../../editor/SpinnerButton";
 
 export default function FileExtraConfig({extraData, buttonRef}) {
 
@@ -69,15 +70,15 @@ export default function FileExtraConfig({extraData, buttonRef}) {
   }
 
   const extraButtons = (
-    <Button
+    <SpinnerButton
+      showSpinner={describing}
       variant={'secondary'}
       size={'sm'}
       className={'me-2'}
       onClick={onDescribe}
-      style={{minWidth: '80px'}}
     >
-      {describing ? <Spinner size={'sm'}/> : <div><BsStars size={15} className={'me-1'}/> Describe</div>}
-    </Button>
+      <BsStars size={15} className={'me-1'}/> Describe
+    </SpinnerButton>
   );
 
   return (

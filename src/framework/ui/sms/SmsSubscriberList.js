@@ -5,9 +5,9 @@ import {useRestApi} from "../../api/RestApi";
 import {useSiteContext} from "../content/Site";
 import SmsSubscriberModal from "./SmsSubscriberModal";
 import FormEditor from "../editor/FormEditor";
-import './SmsSubscriberList.css';
 import {useAuth} from "../../auth/AuthProvider";
 import {Permission, Resource} from "../../auth/Permissions";
+import '../editor/Editor.css';
 
 /**
  * @typedef ListAPI<T>
@@ -169,29 +169,21 @@ export default function SmsSubscriberList(
 
   return <>{hasAdminPermission && <>
     {showFilter && <Row className={'mb-3'}>
-      <Col className={'d-flex text-nowrap align-items-center mt-3'}>
+      <Col className={'d-flex text-nowrap align-items-center'}>
         <span className={'me-3'}>Filter by:</span>
         <Form.Control
+          type={'search'}
           size={'sm'}
           name={'filter'}
           value={filter || ''}
           onChange={(e) => setFilter(e.target.value)}
         />
-        <Button
-          variant={'secondary'}
-          size={'sm'}
-          className={'ms-3 me-3'}
-          onClick={() => setFilter('')}
-          disabled={!filter}
-        >Clear
-        </Button>
       </Col>
     </Row>}
-    <div className={'SmsSubscriberList'}>
+    <div className={'SmsSubscriberList H100'}>
       <Table
         hover={true}
         responsive
-        className={"SmsSubscriberList"}
       >
         <thead style={{position: 'sticky', top: 0,}}>
         <tr>
@@ -203,16 +195,6 @@ export default function SmsSubscriberList(
               onChange={(e) => handleAllItemsChecked(e.target.checked)}
             />}
           </th>}
-          <th
-            className={'text-nowrap'}
-            role={'button'}
-            onClick={() => sortBy('SubscriberID')}
-          >
-            ID
-            {sortKey === 'SubscriberID' &&
-              <span className={'ms-2'}>{sortAscending ? <BsSortDown/> : <BsSortUp/>}</span>
-            }
-          </th>
           <th
             className={'text-nowrap'}
             role={'button'}
@@ -273,7 +255,6 @@ export default function SmsSubscriberList(
                 }}
               />
             </td>}
-            <td>{listItem.SubscriberID}</td>
             <td className={listItem.Unsubscribed ? 'text-danger' : ''}>{listItem.SubscriberName}</td>
             <td>{listItem.SubscriberMobileNumber}</td>
             <td>{listItem.SubscriberEmail}</td>

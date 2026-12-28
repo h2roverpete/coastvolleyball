@@ -107,7 +107,7 @@ export default function GenerateImageModal(
     onHide?.();
   }
 
-  return (
+  return <>{siteData && pageData && pageSectionData &&
     <Modal show={show} className={'Editor'}>
       <ModalBody>
         <h5>Add a Generated Image</h5>
@@ -162,5 +162,5 @@ export default function GenerateImageModal(
         </Row>
       </ModalBody>
     </Modal>
-  )
+  }</>
 }

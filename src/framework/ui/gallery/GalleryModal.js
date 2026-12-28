@@ -4,7 +4,7 @@ import FormEditor from "../editor/FormEditor";
 
 export default function GalleryModal(props) {
   return <>
-    <Modal show={props.show} onHide={props.onHide} className={'Editor'} size="lg">
+    <Modal show={props.show} onHide={props.onHide} className={'Editor'}>
       <ModalBody className="Editor">
         <h5>Gallery</h5>
         <FormEditor>

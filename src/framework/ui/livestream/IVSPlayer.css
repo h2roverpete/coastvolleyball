@@ -25,4 +25,5 @@ div.IVSPlayerMessage {
   text-align: center;
   aspect-ratio: 16/9;
   font-size: clamp(var(--bs-body-font-size), var(--bs-body-font-size) + 0.3dvw, 20pt);
+  color: white;
 }

@@ -131,12 +131,13 @@ function GuestFields({guestBookConfig, labelCols}) {
         <Row className={"mt-2"}>
           <Col>
             <Form.Check
+              role={"button"}
               name="MailingList"
               id="mailinglist"
               value="1"
               label={"Add me to the mailing list"}
-              checked={formData.edits.MailingList ? formData.edits.MailingList : guestBookConfig.MailingListDefault}
-              onChange={e => formData.onDataChanged({name: 'MailingList', value: e.target.checked})}
+              checked={formData.edits.MailingList || false}
+              onChange={e => formData.onDataChanged({name: 'MailingList', value: !formData.edits.MailingList})}
             />
           </Col>
         </Row>

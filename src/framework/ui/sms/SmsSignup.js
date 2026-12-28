@@ -2,11 +2,12 @@ import FormEditor from "../editor/FormEditor";
 import SmsSignupFields from "./SmsSignupFields";
 import EditorPanel from "../editor/EditorPanel";
 import SmsCampaignConfig from "./SmsCampaignConfig";
-import {useEffect, useState} from "react";
+import {useEffect, useRef, useState} from "react";
 import {useRestApi} from "../../api/RestApi";
 import {useSiteContext} from "../content/Site";
 import {useAuth} from "../../auth/AuthProvider";
 import {Resource, Permission} from "../../auth/Permissions";
+import {useTouchContext} from "../../util/TouchProvider";
 
 /**
  * Display UI for SMS Campaign, add a user's mobile number or email.
@@ -19,13 +20,12 @@ export default function SmsSignup({smsCampaignId, onDelete, menuItems}) {
   const {SMS} = useRestApi();
   const {showErrorAlert} = useSiteContext();
   const {hasPermission} = useAuth();
+  const {supportsHover} = useTouchContext();
 
   const [campaignData, setCampaignData] = useState(/** @type {SMSCampaignData}*/null);
-  const [canEdit, setCanEdit] = useState(false);
+  const canEdit = hasPermission(Resource.SMS, Permission.ADMIN);
 
-  useEffect(() => {
-    setCanEdit(hasPermission(Resource.SMS, Permission.ADMIN));
-  }, [hasPermission]);
+  const buttonRef = useRef(null);
 
   useEffect(() => {
     if (!campaignData) {
@@ -41,15 +41,30 @@ export default function SmsSignup({smsCampaignId, onDelete, menuItems}) {
 
   function handleUpdate(data) {
     setCampaignData(data);
+    buttonRef.current?.click();
   }
 
-  return <FormEditor>
-    <SmsSignupFields campaign={campaignData}/>
-    {canEdit &&
-      <EditorPanel menuItems={menuItems}>
-        <h5>Messaging Campaign Settings</h5>
-        <SmsCampaignConfig campaign={campaignData} onUpdate={handleUpdate} onDelete={onDelete}/>
-      </EditorPanel>
-    }
-  </FormEditor>
+  return <div
+    className={'SmsSignup w-100'}
+    onMouseOver={() => {
+      if (canEdit && supportsHover && buttonRef.current) {
+        buttonRef.current.hidden = false;
+      }
+    }}
+    onMouseOut={() => {
+      if (canEdit && supportsHover && buttonRef.current) {
+        buttonRef.current.hidden = true;
+      }
+    }}
+  >
+    <FormEditor>
+      <SmsSignupFields campaign={campaignData}/>
+      {canEdit &&
+        <EditorPanel menuItems={menuItems} buttonRef={buttonRef}>
+          <h5>Messaging Campaign Settings</h5>
+          <SmsCampaignConfig campaign={campaignData} onUpdate={handleUpdate} onDelete={onDelete}/>
+        </EditorPanel>
+      }
+    </FormEditor>
+  </div>
 }

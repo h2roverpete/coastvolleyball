@@ -6,10 +6,11 @@ import FormEditor from "framework/ui/editor/FormEditor";
 import {useAuth} from "framework/auth/AuthProvider";
 import {Permission, Resource} from "framework/auth/Permissions";
 import SmsCampaignModal from "./SmsCampaignModal";
-import '../css/EditableRow.css';
 import SmsCampaignPanel from "./SmsCampaignPanel";
-import './SmsCampaignList.css';
 import {usePageContext} from "../content/Page";
+import '../editor/Editor.css';
+import ListLoading from "../editor/ListLoading";
+import DetailsPanel from "../editor/DetailsPanel";
 
 export default function SmsCampaignList({siteId, pageId}) {
 
@@ -27,14 +28,14 @@ export default function SmsCampaignList({siteId, pageId}) {
 
   const canSend = hasPermission(Resource.SMS, Permission.SEND);
   const canEdit = hasPermission(Resource.SMS, Permission.ADMIN);
-  const show = useMemo(()=>{
+  const show = useMemo(() => {
     // restrict display to a specific page ID
     if (pageId) {
       return pageData?.PageID === pageId;
     } else {
       return true;
     }
-  },[pageId, pageData])
+  }, [pageId, pageData])
 
   const sortFunction = useCallback((a, b) => {
     switch (typeof a[sortKey]) {
@@ -134,134 +135,132 @@ export default function SmsCampaignList({siteId, pageId}) {
   }
 
   return <>
-    {show && canSend && <>
-      {viewCampaign !== null ? <div className="CampaignList position-relative mt-2">
-          <CloseButton
-            className={'position-absolute'}
-            style={{top: '0px', right: '0px'}}
-            onClick={() => setViewCampaign(null)}
-          />
-          <h4>{viewCampaign.CampaignName}</h4>
-          <SmsCampaignPanel campaignId={viewCampaign.SMSCampaignID}/>
-        </div>
-        :
-        <>
-          <Table
-            hover
-            responsive
-            style={{
-              height: 'auto',
-              flexGrow: 1,
-              overflowY: 'auto'
-            }}
-          >
-            <thead style={{position: 'sticky', top: 0,}}>
-            <tr>
-              <th
-                className={'text-nowrap'}
-                onClick={() => onSortBy('SMSCampaignID')}
-                role={'button'}
-              >
-                ID
-                {sortKey === 'SMSCampaignID' && (<span className={'ms-2'}>
+    {show && canSend && <div className={'Editor EditorPane H100'}>
+      {listItems ?
+        <Table
+          hover
+          responsive
+          style={{
+            height: 'auto',
+            flexGrow: 1,
+            overflowY: 'auto'
+          }}
+        >
+          <thead style={{position: 'sticky', top: 0,}}>
+          <tr>
+            <th
+              className={'text-nowrap'}
+              onClick={() => onSortBy('SMSCampaignID')}
+              role={'button'}
+            >
+              ID
+              {sortKey === 'SMSCampaignID' && (<span className={'ms-2'}>
             {sortAscending ? <BsSortDown/> : <BsSortUp/>}
           </span>)}
-              </th>
-              <th
-                className={'text-nowrap'}
-                onClick={() => onSortBy('CampaignName')}
-                role={'button'}
-              >
-                Campaign Name
-                {sortKey === 'CampaignName' && (<span className={'ms-2'}>
+            </th>
+            <th
+              className={'text-nowrap'}
+              onClick={() => onSortBy('CampaignName')}
+              role={'button'}
+            >
+              Campaign Name
+              {sortKey === 'CampaignName' && (<span className={'ms-2'}>
             {sortAscending ? <BsSortDown/> : <BsSortUp/>}
           </span>)}
-              </th>
-              <th
-                className={'text-nowrap'}
-                onClick={() => onSortBy('CampaignName')}
-                role={'button'}
-              >
-                Subscribers
-                {sortKey === 'SubscriberCount' && (<span className={'ms-2'}>
+            </th>
+            <th
+              className={'text-nowrap'}
+              onClick={() => onSortBy('CampaignName')}
+              role={'button'}
+            >
+              Subscribers
+              {sortKey === 'SubscriberCount' && (<span className={'ms-2'}>
             {sortAscending ? <BsSortDown/> : <BsSortUp/>}
           </span>)}
-              </th>
-              <th
-                className={'text-nowrap'}
-                onClick={() => onSortBy('MessageCount')}
-                role={'button'}
-              >
-                Messages
-                {sortKey === 'MessageCount' && (<span className={'ms-2'}>
+            </th>
+            <th
+              className={'text-nowrap'}
+              onClick={() => onSortBy('MessageCount')}
+              role={'button'}
+            >
+              Messages
+              {sortKey === 'MessageCount' && (<span className={'ms-2'}>
             {sortAscending ? <BsSortDown/> : <BsSortUp/>}
           </span>)}
-              </th>
+            </th>
+          </tr>
+          </thead>
+          <tbody>
+          {listItems?.map((campaign) => (
+            <tr
+              role={"button"}
+              key={campaign.SMSCampaignID}
+              onClick={() => setViewCampaign(campaign)}
+              className={'EditableRow'}
+            >
+              <td>
+                {campaign.SMSCampaignID}
+              </td>
+              <td className={'d-flex align-items-center position-relative'}>
+                {canEdit &&
+                  <OverlayTrigger
+                    delay={{show: 1000, hide: 500}}
+                    overlay={<Tooltip>Edit campaign</Tooltip>}
+                  >
+                    <BsPencil
+                      className={'EditPencil me-2 position-absolute'}
+                      style={{left: '-20px'}}
+                      onClick={(e) => {
+                        setEditCampaign(campaign);
+                        e.stopPropagation();
+                      }}
+                    />
+                  </OverlayTrigger>
+                }
+                {campaign.CampaignName}
+              </td>
+              <td>
+                {campaign.SubscriberCount}
+              </td>
+              <td>
+                {campaign.MessageCount}
+              </td>
             </tr>
-            </thead>
-            <tbody>
-            {listItems?.map((campaign) => (
-              <tr
-                role={"button"}
-                key={campaign.SMSCampaignID}
-                onClick={() => setViewCampaign(campaign)}
-                className={'EditableRow'}
-              >
-                <td>
-                  {campaign.SMSCampaignID}
-                </td>
-                <td className={'d-flex align-items-center position-relative'}>
-                  {canEdit &&
-                    <OverlayTrigger
-                      delay={{show: 1000, hide: 500}}
-                      overlay={<Tooltip>Edit campaign</Tooltip>}
-                    >
-                      <BsPencil
-                        className={'EditPencil me-2 position-absolute'}
-                        style={{left: '-20px'}}
-                        onClick={(e) => {
-                          setEditCampaign(campaign);
-                          e.stopPropagation();
-                        }}
-                      />
-                    </OverlayTrigger>
-                  }
-                  {campaign.CampaignName}
-                </td>
-                <td>
-                  {campaign.SubscriberCount}
-                </td>
-                <td>
-                  {campaign.MessageCount}
-                </td>
-              </tr>
-            ))}
-            </tbody>
-          </Table>
-          {canEdit && <>
-            <Row className="mt-2">
-              <Col>
-                <Button
-                  size="sm"
-                  variant="primary"
-                  onClick={() => setEditCampaign({})}
-                >
-                  Add Campaign
-                </Button>
-              </Col>
-            </Row>
-            <FormEditor>
-              <SmsCampaignModal
-                campaign={editCampaign}
-                show={editCampaign !== null}
-                onHide={() => setEditCampaign(null)}
-                onAdd={handleAdd}
-                onUpdate={handleUpdate}
-                onDelete={handleDelete}
-              />
-            </FormEditor>
-          </>}
-        </>}
-    </>}
+          ))}
+          </tbody>
+        </Table>
+        :
+        <ListLoading/>
+      }
+      {canEdit && <>
+        <Row className="mt-2">
+          <Col>
+            <Button
+              size="sm"
+              variant="primary"
+              onClick={() => setEditCampaign({})}
+            >
+              Add Campaign
+            </Button>
+          </Col>
+        </Row>
+        <FormEditor>
+          <SmsCampaignModal
+            campaign={editCampaign}
+            show={editCampaign !== null}
+            onHide={() => setEditCampaign(null)}
+            onAdd={handleAdd}
+            onUpdate={handleUpdate}
+            onDelete={handleDelete}
+          />
+        </FormEditor>
+      </>}
+      {viewCampaign &&
+        <DetailsPanel onHide={() => setViewCampaign(null)}>
+          <h5>{viewCampaign.CampaignName}</h5>
+          <SmsCampaignPanel campaignId={viewCampaign.SMSCampaignID}/>
+        </DetailsPanel>
+      }
+    </div>}
   </>;
 }

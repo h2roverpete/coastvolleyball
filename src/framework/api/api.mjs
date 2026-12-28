@@ -40,12 +40,13 @@ import axios from "axios";
  */
 
 /**
- * @typedef OutlineData
- * @augments PageData
+ * @typedef {PageData & {
  *
- * @property {Boolean} HasChildren
- * @property {String} OutlineSort
- * @property {number} OutlineLevel
+ * HasChildren: Boolean,
+ * OutlineSort: String,
+ * OutlineLevel: Number
+ *
+ * }} OutlineData
  */
 
 /**
@@ -66,6 +67,7 @@ import axios from "axios";
  * @property {Number} ImagePixelHeight
  * @property {String} ImageAspectRatio
  * @property {String} ImageObjectFit
+ * @property {Number} ImageParallax
  * @property {String} ImageURL
  * @property {String} ImageURLTarget
  * @property {Number} ColSpan

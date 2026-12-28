@@ -2,6 +2,7 @@ import {Button, Col, Form, Row, Spinner} from "react-bootstrap";
 import React, {useState} from "react";
 import {useCookies} from "react-cookie";
 import {useRestApi} from "../../api/RestApi";
+import SpinnerButton from "../editor/SpinnerButton";
 
 export default function PagePassword({pageData, onSuccess, refreshingToken}) {
 
@@ -61,21 +62,15 @@ export default function PagePassword({pageData, onSuccess, refreshingToken}) {
             <div className={'small text-danger mt-1'}>{passwordError}</div>
           </Col>
           <Col sm={2} className={'mt-2'}>
-            <Button
+            <SpinnerButton
+              showSpinner={busy}
               className="me-2"
               variant="primary"
               onClick={() => onSubmit()}
-              disabled={!password.length || busy}
+              disabled={!password.length}
             >
-              <div style={{display: 'grid', placeItems: 'center'}}>
-                <div style={{
-                  gridArea: '1/1',
-                  visibility: !busy ? 'visible' : 'hidden'
-                }}>Log In
-                </div>
-                <Spinner size="sm" style={{gridArea: '1/1', visibility: busy ? 'visible' : 'hidden'}}/>
-              </div>
-            </Button>
+              Log In
+            </SpinnerButton>
           </Col>
         </Row>
       </>}

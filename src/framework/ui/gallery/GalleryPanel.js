@@ -2,7 +2,7 @@ import React, {useEffect, useRef, useState} from "react";
 import {useRestApi} from "../../api/RestApi";
 import './Gallery.css';
 import {useSiteContext} from "../content/Site";
-import {Button} from "react-bootstrap";
+import {Button, Dropdown} from "react-bootstrap";
 import {BsThreeDotsVertical} from "react-icons/bs";
 import {useTouchContext} from "../../util/TouchProvider";
 import {Permission, Resource} from "../../auth/Permissions";
@@ -28,6 +28,7 @@ export default function GalleryPanel({galleryId, galleryData, onUpdate, onDelete
   const {showErrorAlert} = useSiteContext();
   const {supportsHover} = useTouchContext();
   const {hasPermission} = useAuth();
+  const {siteData} = useSiteContext();
 
   // states
   const [galleryConfig, setGalleryConfig] = useState(/** @type {GalleryData}*/null);
@@ -235,7 +236,37 @@ export default function GalleryPanel({galleryId, galleryData, onUpdate, onDelete
     >
       <Gallery gallerySite={gallerySite} gallery={galleryConfig} galleryPhotos={galleryPhotos}
                onPhotoChanged={handlePhotoChanged}/>
-      {canAddPhotos && (<>
+      {canAddPhotos && <>
+        <div className={'GalleryControls'}>
+          <Dropdown
+            hidden={supportsHover}
+            ref={buttonRef}
+            className="GalleryDropdown Editor"
+            align={'end'}
+          >
+            <Dropdown.Toggle
+              as={Button}
+              size={'sm'}
+              variant={siteData.SiteTheme}
+              className="EditButton"
+            >
+              <BsThreeDotsVertical/>
+            </Dropdown.Toggle>
+            <Dropdown.Menu>
+              {currentPhoto && canEdit && (<>
+                <Dropdown.Item onClick={() => setShowDescribePhotoModal(true)}>
+                  Describe Photo
+                </Dropdown.Item>
+                <Dropdown.Item onClick={onDeletePhoto}>
+                  Delete Photo
+                </Dropdown.Item>
+              </>)}
+              <Dropdown.Item onClick={fileDropRef.current?.selectFile}>
+                Upload Photos
+              </Dropdown.Item>
+            </Dropdown.Menu>
+          </Dropdown>
+        </div>
         <FileDropTarget
           ref={fileDropRef}
           onFileSelected={uploadFile}
@@ -243,40 +274,7 @@ export default function GalleryPanel({galleryId, galleryData, onUpdate, onDelete
           onError={onDropError}
           multiple={true}
         />
-        <div
-          className="EditGalleryPhoto Editor dropdown m-1"
-          hidden={supportsHover}
-          ref={buttonRef}
-        >
-          <Button
-            className={`EditButton`}
-            type="button"
-            variant="secondary"
-            size={'sm'}
-            aria-expanded="false"
-            data-bs-toggle="dropdown"
-          >
-            <BsThreeDotsVertical/>
-          </Button>
-          <ul
-            className="dropdown-menu Editor"
-            style={{zIndex: 100, cursor: 'pointer'}}
-          >
-            {currentPhoto && canEdit && (<>
-              <li>
-                <button className="dropdown-item" onClick={() => setShowDescribePhotoModal(true)}>Describe Photo
-                </button>
-              </li>
-              <li>
-                <button className="dropdown-item" onClick={onDeletePhoto}>Delete Photo</button>
-              </li>
-            </>)}
-            <li>
-              <button className="dropdown-item" onClick={fileDropRef.current?.selectFile}>Upload Photos</button>
-            </li>
-          </ul>
-        </div>
-      </>)}
+      </>}
       {canAdmin && <><EditorPanel menuItems={menuItems} buttonRef={panelButtonRef}>
         <h5>Photo Gallery Settings</h5>
         <FormEditor>

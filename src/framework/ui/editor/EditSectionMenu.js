@@ -1,4 +1,4 @@
-import {Button, Modal, ModalBody, OverlayTrigger, Tooltip} from "react-bootstrap";
+import {Button, Dropdown, Modal, ModalBody, OverlayTrigger, Tooltip} from "react-bootstrap";
 import {BsThreeDotsVertical} from "react-icons/bs";
 import {useSiteContext} from "../content/Site";
 import {usePageContext} from "../content/Page";
@@ -210,60 +210,64 @@ export default function EditSectionMenu(
   }
 
   return (<>
-      <div className="Editor EditSectionMenu dropdown">
+      <Dropdown className="Editor EditSectionMenu">
         <OverlayTrigger
           placement="left"
-          overlay={<Tooltip>Edit section</Tooltip>}
+          overlay={<Tooltip>Edit page section</Tooltip>}
           delay={{show: 1000}}
         >
-          <Button
+          <Dropdown.Toggle
+            as={Button}
             variant={siteData?.SiteTheme}
             size="sm"
             className={`EditButton EditSectionButton`}
             type="button"
-            data-bs-toggle="dropdown"
-            aria-expanded="false"
             ref={editButtonRef}
             hidden={supportsHover}
-          ><BsThreeDotsVertical/></Button>
+          >
+            <BsThreeDotsVertical/>
+          </Dropdown.Toggle>
         </OverlayTrigger>
-        <ul className="dropdown-menu Editor">
-          <li className="dropdown-item" role={'button'}
-              onClick={onEditTitle}>{`${pageSectionData?.SectionTitle?.length > 0 ? 'Edit' : 'Add'} Section Title`}</li>
-          <li className="dropdown-item" role={'button'}
-              onClick={onEditText}>{`${pageSectionData?.SectionText?.length > 0 ? 'Edit' : 'Add'} Section Text`}</li>
+        <Dropdown.Menu>
+          <Dropdown.Item onClick={onEditTitle}>
+            {`${pageSectionData?.SectionTitle?.length > 0 ? 'Edit' : 'Add'} Section Title`}
+          </Dropdown.Item>
+          <Dropdown.Item
+            onClick={onEditText}>{`${pageSectionData?.SectionText?.length > 0 ? 'Edit' : 'Add'} Section Text`}
+          </Dropdown.Item>
           {!pageSectionData.SectionText && (
-            <li className="dropdown-item" role={'button'} onClick={() => onInsertLoremIpsum()}>Add Placeholder Text</li>
+            <Dropdown.Item onClick={() => onInsertLoremIpsum()}>Add Placeholder Text</Dropdown.Item>
           )}
-          <li className="dropdown-item" role={'button'}
-              onClick={() => dropRef.current?.selectFile()}>{`${pageSectionData?.SectionImage?.length > 0 ? 'Replace' : 'Add'} Section Image`}</li>
-          <li className="dropdown-item" role={'button'} onClick={() => setShowGalleryModal(true)}>
+          <Dropdown.Item onClick={() => dropRef.current?.selectFile()}>
+            {`${pageSectionData?.SectionImage?.length > 0 ? 'Replace' : 'Add'} Section Image`}
+          </Dropdown.Item>
+          <Dropdown.Item onClick={() => setShowGalleryModal(true)}>
             {pageSectionData?.GalleryID > 0 ? 'Edit Linked Gallery' : 'Link Gallery to Image'}
-          </li>
-          <li className="dropdown-item" role={'button'}
-              onClick={() => setShowGenerateImageModal(true)}>{`${pageSectionData?.SectionImage?.length > 0 ? 'Replace with' : 'Insert'} Generated Image`}</li>
-          <li className="dropdown-item" role={'button'}
-              onClick={() => addExtraModal({pageSectionId: pageSectionData.PageSectionID})}>Add Extra
-          </li>
-          {pageSectionData.PageSectionID !== sectionData[0].PageSectionID && (
-            <li className="dropdown-item" role={'button'} onClick={onMoveUp}>Move Up</li>
-          )}
-          {pageSectionData.PageSectionID !== sectionData[sectionData.length - 1].PageSectionID && (
-            <li className="dropdown-item" role={'button'} style={{marginLeft: '0'}} onClick={onMoveDown}>Move
-              Down
-            </li>
-          )}
-          <li className="dropdown-item" role={'button'} style={{marginLeft: '0'}}
-              onClick={onNewSectionAbove}>New Section Above
-          </li>
-          <li className="dropdown-item" role={'button'} style={{marginLeft: '0'}}
-              onClick={onNewSectionBelow}>New Section Below
-          </li>
-          <li className="dropdown-item" role={'button'} onClick={() => setShowDeleteConfirmation(true)}> Delete
-            Section
-          </li>
-        </ul>
-      </div>
+          </Dropdown.Item>
+          <Dropdown.Item onClick={() => setShowGenerateImageModal(true)}>
+            {`${pageSectionData?.SectionImage?.length > 0 ? 'Replace with' : 'Insert'} Generated Image`}</Dropdown.Item>
+          <Dropdown.Item
+            onClick={() => addExtraModal({pageSectionId: pageSectionData.PageSectionID})}>Add Extra
+          </Dropdown.Item>
+          {pageSectionData.PageSectionID !== sectionData[0].PageSectionID &&
+            <Dropdown.Item onClick={onMoveUp}>Move Up</Dropdown.Item>
+          }
+          {pageSectionData.PageSectionID !== sectionData[sectionData.length - 1].PageSectionID &&
+            <Dropdown.Item style={{marginLeft: '0'}} onClick={onMoveDown}>
+              Move Down
+            </Dropdown.Item>
+          }
+          <Dropdown.Item style={{marginLeft: '0'}} onClick={onNewSectionAbove}>
+            New Section Above
+          </Dropdown.Item>
+          <Dropdown.Item style={{marginLeft: '0'}} onClick={onNewSectionBelow}>
+            New Section Below
+          </Dropdown.Item>
+          <Dropdown.Item onClick={() => setShowDeleteConfirmation(true)}>
+            Delete Section
+          </Dropdown.Item>
+        </Dropdown.Menu>
+      </Dropdown>
       <Modal
         show={showDeleteConfirmation}
         onHide={() => setShowDeleteConfirmation(false)}

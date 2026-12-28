@@ -26,7 +26,7 @@ export const Direction = {
  * @param [hideButtons] {boolean}           Hide the built-in panel buttons for Update and Revert
  * @param [hideCloseBox] {boolean}          Hide the close box
  * @param children {[JSX.Element]}          Child elements, i.e. Rows and Cols and form controls.
- * @param [buttonRef] {RefObject<HTMLButtonElement>}       Receive a reference to the collapse/expand button.
+ * @param [buttonRef] {Ref<HTMLButtonElement>}       Receive a reference to the collapse/expand button.
  * @param [direction] {string}              Direction that panel should slide. (Direction.UP / Direction.DOWN)
  * @returns {JSX.Element}
  * @constructor
@@ -56,7 +56,6 @@ export default function EditorPanel(
       flexDirection: 'column',
       width: '100%',
       position: 'relative',
-      minHeight: '20px',
     }}>
 
     <Collapse

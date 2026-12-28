@@ -1,6 +1,6 @@
 import {Form} from "react-bootstrap";
 
-const aspectRatios = [
+export const aspectRatios = [
   {
     value: '16/9',
     label: '16x9 landscape',

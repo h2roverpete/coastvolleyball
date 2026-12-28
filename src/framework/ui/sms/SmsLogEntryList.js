@@ -6,7 +6,7 @@ import {useSiteContext} from "../content/Site";
 import SmsLogEntryModal from "./SmsLogEntryModal";
 import {isValidPhoneNumber} from "../../util/Validators";
 import {formatPhoneNumber} from "../../util/Formatters";
-import './SmsLogEntryList.css';
+import '../editor/Editor.css';
 
 /**
  * @typedef ListAPI<T>
@@ -166,11 +166,10 @@ export default function SmsLogEntryList({campaign, message, onItemChecked, onAll
 
   }
 
-  return <>{listItems?.length > 0 && <div className={'SmsLogEntryList'}>
+  return <>{listItems?.length > 0 && <div className={'SmsLogEntryList H100'}>
     <Table
       hover
       responsive
-      className={'SmsLogEntryList'}
       ref={tableRef}
     >
       <thead style={{position: 'sticky', top: 0,}}>
@@ -183,16 +182,6 @@ export default function SmsLogEntryList({campaign, message, onItemChecked, onAll
             onChange={(e) => handleAllItemsChecked(e.target.checked)}
           />}
         </th>}
-        <th
-          className={'text-nowrap'}
-          role={'button'}
-          onClick={() => sortBy('SMSLogID')}
-        >
-          ID
-          {sortKey === 'SMSLogID' &&
-            <span className={'ms-2'}>{sortAscending ? <BsSortDown/> : <BsSortUp/>}</span>
-          }
-        </th>
         <th
           className={'text-nowrap'}
           role={'button'}
@@ -253,7 +242,6 @@ export default function SmsLogEntryList({campaign, message, onItemChecked, onAll
               }}
             />
           </td>}
-          <td>{listItem.SMSLogID}</td>
           <td className={'text-nowrap'}>{Intl.DateTimeFormat('en-US', {
             year: 'numeric',
             month: 'numeric',

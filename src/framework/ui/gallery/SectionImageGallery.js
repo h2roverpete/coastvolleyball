@@ -63,7 +63,7 @@ export default function SectionImageGallery({sectionData, onSwiper, galleryApiRe
 
   return <>
     <div
-      className={`SectionImageGallery Gallery${gallery?.GalleryID}`}
+      className={`SectionImageGallery SectionImage Gallery${gallery?.GalleryID}`}
       onDragEnter={apiRef.current?.onDragEnter}
     >
       {gallerySite && gallery && galleryPhotos && <Swiper

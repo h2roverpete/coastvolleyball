@@ -1,12 +1,11 @@
 import React, {useEffect, useRef, useState} from 'react';
 import IVSBroadcastClient from 'amazon-ivs-web-broadcast';
 import {useSiteContext} from "../content/Site";
-import {Button, Form} from "react-bootstrap";
+import {Button, Dropdown, Form} from "react-bootstrap";
 import {
   BsAspectRatio,
   BsBadgeHd,
   BsBadgeSd, BsCameraVideo, BsCameraVideoOff,
-  BsCheck,
   BsFullscreen,
   BsFullscreenExit, BsMic, BsMicMute,
   BsPower,
@@ -384,17 +383,10 @@ export default function IVSBroadcaster({data}) {
       <div className={'IVSBroadcaster'}>
         <canvas
           ref={canvasRef}
-          style={{
-            width: '100%',
-            height: '100%',
-            display: 'flex',
-            backgroundColor: '#000',
-          }}
         />
         {videoSettings && isOn &&
           <div
-            className={'position-absolute top-0 start-0 m-2'}
-            style={{textShadow: '1px 1px 0 black'}}
+            className={'CameraStatus'}
           >
             <div>Camera: {videoSettings.width}x{videoSettings.height}</div>
             <RTCMonitor isBroadcasting={isStreaming}/>
@@ -403,7 +395,7 @@ export default function IVSBroadcaster({data}) {
       </div>
 
       <div
-        className="SettingsPanel"
+        className="SettingsPanel Editor"
       >
         <Button
           id={'OnOffButton'}
@@ -415,140 +407,128 @@ export default function IVSBroadcaster({data}) {
         >
           <BsPower size={12}/>
         </Button>
-        <div className={'dropdown dropup'}>
-          <div
-            className={`SettingsButton${isLoading || isStreaming && ` Disabled`}`}
-            aria-expanded="false"
+        <Dropdown drop={'up'}>
+          <Dropdown.Toggle
+            as={'div'}
+            disabled={true}
+            className={`SettingsButton${isLoading || isStreaming ? ` Disabled` : ``}`}
             data-bs-toggle={isLoading || isStreaming ? 'off' : 'dropdown'}
             role={'button'}
           >
             {videoResolution >= 720 ? <BsBadgeHd className={'SettingsIcon'}/> :
               <BsBadgeSd className={'SettingsIcon'}/>}
-          </div>
-          <ul className={'Editor dropdown-menu'}>
+          </Dropdown.Toggle>
+          <Dropdown.Menu>
             {videoResolutions?.map(item =>
-              <li
+              <Dropdown.Item
                 key={item.value}
                 onClick={() => setVideoResolution(item.value)}
-                role={'button'}
-                className={'dropdown-item position-relative'}
+                className={item.value === videoResolution ? 'checked' : ''}
               >
-                {item.value === videoResolution && <BsCheck className={'MenuCheck'}/>}
                 {item.label}
-              </li>
+              </Dropdown.Item>
             )}
-          </ul>
-        </div>
-        <div className={'dropdown dropup'}>
-          <div
-            className={`SettingsButton${isLoading || isStreaming && ` Disabled`}`}
-            aria-expanded="false"
-            data-bs-toggle={isLoading || isStreaming ? 'off' : 'dropdown'}
+          </Dropdown.Menu>
+        </Dropdown>
+        <Dropdown  drop={'up'}>
+          <Dropdown.Toggle
+            as={'div'}
             role={'button'}
+            className={`SettingsButton${isLoading || isStreaming ? ` Disabled` : ``}`}
           >
             <BsAspectRatio className={'SettingsIcon'}/>
-          </div>
-          <ul className={'Editor dropdown-menu'}>
+          </Dropdown.Toggle>
+          <Dropdown.Menu>
             {videoAspectRatios?.map(item =>
-              <li
+              <Dropdown.Item
                 key={item.value}
                 onClick={() => setVideoAspectRatio(item.value)}
-                role={'button'}
-                className={'dropdown-item position-relative'}
+                className={item.value === videoAspectRatio ? 'checked' : ''}
               >
-                {item.value === videoAspectRatio && <BsCheck className={'MenuCheck'}/>}
                 {item.label}
-              </li>
+              </Dropdown.Item>
             )}
-          </ul>
-        </div>
-        <div className={'dropdown dropup'}>
-          <div
-            className={`SettingsButton${isLoading || isStreaming && ` Disabled`}`}
-            aria-expanded="false"
-            data-bs-toggle={isLoading || isStreaming ? 'off' : 'dropdown'}
+          </Dropdown.Menu>
+        </Dropdown>
+        <Dropdown  drop={'up'}>
+          <Dropdown.Toggle
+            as={'div'}
             role={'button'}
+            className={`SettingsButton${isLoading || isStreaming ? ` Disabled` : ``}`}
           >
             <BsSpeedometer2 className={'SettingsIcon'}/>
-          </div>
-          <ul className={'Editor dropdown-menu'}>
+          </Dropdown.Toggle>
+          <Dropdown.Menu>
             {videoFrameRates?.map(item =>
-              <li
+              <Dropdown.Item
                 key={item.value}
                 onClick={() => setVideoFrameRate(item.value)}
                 role={'button'}
-                className={`dropdown-item position-relative${videoResolution < 720 && item.value > 30 ? ` disabled` : ``}`}
+                className={`${item.value === videoFrameRate ? 'checked' : ''} ${videoResolution < 720 && item.value > 30 ? ` disabled` : ``}`}
               >
-                {item.value === videoFrameRate && <BsCheck className={'MenuCheck'}/>}
                 {item.label}
-              </li>
+              </Dropdown.Item>
             )}
-          </ul>
-        </div>
-        <div className={'dropdown dropup'}>
-          <div
-            className={`SettingsButton${isLoading || isStreaming && ` Disabled`}`}
-            aria-expanded="false"
-            data-bs-toggle={isLoading || isStreaming ? 'off' : 'dropdown'}
+          </Dropdown.Menu>
+        </Dropdown>
+        <Dropdown  drop={'up'}>
+          <Dropdown.Toggle
+            as={'div'}
+            className={`SettingsButton${isLoading || isStreaming ? ` Disabled` : ``}`}
             role={'button'}
           >
             {currentVideoSource.length ? <BsCameraVideo className={'SettingsIcon'}/> :
               <BsCameraVideoOff className={'SettingsIcon'}/>}
-          </div>
-          <ul className={'Editor dropdown-menu'}>
-            <li
+          </Dropdown.Toggle>
+          <Dropdown.Menu className={'dropdown-menu'}>
+            <Dropdown.Item
               onClick={() => setCurrentVideoSource('')}
-              role={'button'}
-              className={'dropdown-item position-relative'}
+              className={currentVideoSource === '' ? 'checked' : ''}
             >
-              {currentVideoSource === '' && <BsCheck className={'MenuCheck'}/>}
               Video Off
-            </li>
+            </Dropdown.Item>
             {videoSources?.map(item =>
-              <li
+              <Dropdown.Item
                 key={item.deviceId}
                 onClick={() => setCurrentVideoSource(item.deviceId)}
-                role={'button'}
-                className={'dropdown-item position-relative'}
+                className={`${item.deviceId === currentVideoSource ? 'checked' : ''}`}
               >
-                {item.deviceId === currentVideoSource && <BsCheck className={'MenuCheck'}/>}
                 {item.label}
-              </li>
+              </Dropdown.Item>
             )}
-          </ul>
-        </div>
-        <div className={'dropdown dropup'}>
-          <div
-            className={`SettingsButton${isLoading || isStreaming && ` Disabled`}`}
+          </Dropdown.Menu>
+        </Dropdown>
+        <Dropdown  drop={'up'}>
+          <Dropdown.Toggle
+            as={'div'}
+            className={`SettingsButton${isLoading || isStreaming ? ` Disabled` : ``}`}
             aria-expanded="false"
             data-bs-toggle={isLoading || isStreaming ? 'off' : 'dropdown'}
             role={'button'}
           >
-            {currentAudioSource.length ? <BsMic className={'SettingsIcon'}/> :
-              <BsMicMute className={'SettingsIcon'}/>}
-          </div>
-          <ul className={'Editor dropdown-menu'}>
-            <li
+            {currentAudioSource.length ?
+              <BsMic className={'SettingsIcon'}/> :
+              <BsMicMute className={'SettingsIcon'}/>
+            }
+          </Dropdown.Toggle>
+          <Dropdown.Menu>
+            <Dropdown.Item
               onClick={() => setCurrentVideoSource('')}
-              role={'button'}
-              className={'dropdown-item position-relative'}
+              className={currentAudioSource === '' ? 'checked' : ''}
             >
-              {currentAudioSource === '' && <BsCheck className={'MenuCheck'}/>}
               Microphone Off
-            </li>
+            </Dropdown.Item>
             {audioSources?.map(item =>
-              <li
+              <Dropdown.Item
                 key={item.deviceId}
                 onClick={() => setCurrentAudioSource(item.deviceId)}
-                role={'button'}
-                className={'dropdown-item position-relative'}
+                className={item.deviceId === currentAudioSource ? 'checked' : ''}
               >
-                {item.deviceId === currentAudioSource && <BsCheck className={'MenuCheck'}/>}
                 {item.label}
-              </li>
+              </Dropdown.Item>
             )}
-          </ul>
-        </div>
+          </Dropdown.Menu>
+        </Dropdown>
         {isStreaming ?
           <Button
             className={'SettingsButton'}

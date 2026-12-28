@@ -55,7 +55,12 @@ export default function AddPageButton({ref}) {
     </OverlayTrigger>
     {showNewPage && (<Suspense fallback={<></>}>
       <FormEditor>
-        <NewPageModal show={showNewPage} setShow={setShowNewPage}/>
+        <NewPageModal
+          show={showNewPage}
+          onHide={()=>setShowNewPage(false)}
+          onUpdate={()=>setShowNewPage(false)}
+          siteId={siteData.SiteID}
+        />
       </FormEditor>
     </Suspense>)
     }

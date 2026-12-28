@@ -1,5 +1,5 @@
 import {useSiteContext} from "./Site";
-import {useEffect} from "react";
+import {useEffect, useState} from "react";
 
 /**
  * Element to display elements in page head.
@@ -11,22 +11,33 @@ import {useEffect} from "react";
 export default function Head() {
 
   const {siteData, error, currentPage} = useSiteContext();
+    const [overrideDocumentStyle, setOverrideDocumentStyle] = useState(false);
 
   useEffect(() => {
     if (siteData?.SiteStyle) {
-      const elements = document.head.querySelectorAll('link[rel="stylesheet"]');
-      for (const element of elements) {
-        if (element.href.startsWith('https://resources.h2rover.net/css/') && element.href !== `https://resources.h2rover.net/css/${siteData.SiteStyle}`) {
-          // remove old style sheet from head
-          document.head.removeChild(element);
+      // find build-time embedded bootstrap style sheet
+      const found = Array.from(document.querySelectorAll('style')).find(
+        (style) => style.textContent.includes('--bs-body-font-family') && style.textContent.includes('getbootstrap')
+      );
+      if (found) {
+        if (found.textContent.includes(siteData.SiteStyle.split('.')[0])) {
+          // embedded style matches site style
+          setOverrideDocumentStyle(false);
+        } else {
+          // embedded style doesn't match, remove it and override
+          found.remove();
+          setOverrideDocumentStyle(true);
         }
+      } else {
+        // no embedded style, use style sheet from resources.h2rover.net
+        setOverrideDocumentStyle(true);
       }
     }
   }, [siteData]);
 
   return (
     <>
-      {siteData?.SiteStyle && (
+      {siteData?.SiteStyle && overrideDocumentStyle && (
         <link
           rel={'stylesheet'}
           href={`https://resources.h2rover.net/css/${siteData.SiteStyle}`}

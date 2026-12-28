@@ -1,16 +1,17 @@
 import {Fragment, useCallback, useEffect, useMemo, useState} from "react";
 import {useRestApi} from "framework/api/RestApi";
-import {BsPencil, BsSortDown, BsSortUp} from "react-icons/bs";
-import {Button, CloseButton, Col, OverlayTrigger, Row, Table, Tooltip} from "react-bootstrap";
+import {BsSortDown, BsSortUp} from "react-icons/bs";
+import {Button, Col, Row, Table} from "react-bootstrap";
 import FormEditor from "framework/ui/editor/FormEditor";
 import {useAuth} from "framework/auth/AuthProvider";
 import {Permission, Resource} from "framework/auth/Permissions";
-import './UserList.css';
-import '../ui/css/EditableRow.css'
 import {useSiteContext} from "../ui/content/Site";
 import UserModal from "./UserModal";
-import UserPanel from "./UserPanel";
 import {usePageContext} from "../ui/content/Page";
+import '../ui/editor/Editor.css';
+import ListLoading from "../ui/editor/ListLoading";
+import DetailsPanel from "../ui/editor/DetailsPanel";
+import UserFields from "./UserFields";
 
 export default function UserList({siteId, pageId}) {
 
@@ -26,7 +27,6 @@ export default function UserList({siteId, pageId}) {
   const [sortAscending, setSortAscending] = useState(true);
   const [canEdit, setCanEdit] = useState(false);
   const [edit, setEdit] = useState(/** @type {NewUserData} */null);
-  const [view, setView] = useState(/** @type {NewUserData} */null);
 
   const show = useMemo(() => {
     // restrict display to a specific page ID
@@ -119,137 +119,118 @@ export default function UserList({siteId, pageId}) {
   }
 
   return <>
-    {show && canEdit && listItems && <>
-      {view !== null ? <div className="UserList position-relative mt-2">
-          <CloseButton
-            className={'position-absolute'}
-            style={{top: '0px', right: '0px'}}
-            onClick={() => setView(null)}
-          />
-          <h4>{view.UserName}</h4>
-          <UserPanel data={view}/>
-        </div>
-        :
-        <>
-          <Table
-            hover
-            responsive
-            style={{
-              height: 'auto',
-              flexGrow: 1,
-              overflowY: 'auto'
-            }}
+  {show && canEdit && <div className={'EditorPane Editor'}>
+    {listItems ?
+      <Table
+        hover
+        responsive
+        style={{
+          height: 'auto',
+          flexGrow: 1,
+          overflowY: 'auto'
+        }}
+      >
+        <thead style={{position: 'sticky', top: 0,}}>
+        <tr>
+          <th
+            className={'text-nowrap'}
+            onClick={() => onSortBy('UserID')}
+            role={'button'}
           >
-            <thead style={{position: 'sticky', top: 0,}}>
-            <tr>
-              <th
-                className={'text-nowrap'}
-                onClick={() => onSortBy('UserID')}
-                role={'button'}
-              >
-                User ID
-                {sortKey === 'UserID' && (<span className={'ms-2'}>
+            User ID
+            {sortKey === 'UserID' && (<span className={'ms-2'}>
             {sortAscending ? <BsSortDown/> : <BsSortUp/>}
           </span>)}
-              </th>
+          </th>
+          {!siteId &&
+            <th
+              className={'text-nowrap'}
+              onClick={() => onSortBy('SiteID')}
+              role={'button'}
+            >
+              Site ID
+              {sortKey === 'SiteID' && (<span className={'ms-2'}>
+            {sortAscending ? <BsSortDown/> : <BsSortUp/>}
+          </span>)}
+            </th>
+          }
+          <th
+            className={'text-nowrap'}
+            onClick={() => onSortBy('UserName')}
+            role={'button'}
+          >
+            User Name
+            {sortKey === 'UserName' && (<span className={'ms-2'}>
+            {sortAscending ? <BsSortDown/> : <BsSortUp/>}
+          </span>)}
+          </th>
+          <th
+            className={'text-nowrap'}
+            onClick={() => onSortBy('UserEmail')}
+            role={'button'}
+          >
+            Email
+            {sortKey === 'UserEmail' && (<span className={'ms-2'}>
+            {sortAscending ? <BsSortDown/> : <BsSortUp/>}
+          </span>)}
+          </th>
+        </tr>
+        </thead>
+        <tbody>
+        {listItems?.map((item) =>
+          <Fragment key={item.UserID}>{item.UserID > 0 &&
+            <tr
+              role={"button"}
+              key={item.UserID}
+              onClick={() => setEdit(item)}
+              className={'EditableRow'}>
+              <td>
+                {item.UserID}
+              </td>
               {!siteId &&
-                <th
-                  className={'text-nowrap'}
-                  onClick={() => onSortBy('SiteID')}
-                  role={'button'}
-                >
-                  Site ID
-                  {sortKey === 'SiteID' && (<span className={'ms-2'}>
-            {sortAscending ? <BsSortDown/> : <BsSortUp/>}
-          </span>)}
-                </th>
+                <td>
+                  {item.SiteID}
+                </td>
               }
-              <th
-                className={'text-nowrap'}
-                onClick={() => onSortBy('UserName')}
-                role={'button'}
-              >
-                User Name
-                {sortKey === 'UserName' && (<span className={'ms-2'}>
-            {sortAscending ? <BsSortDown/> : <BsSortUp/>}
-          </span>)}
-              </th>
-              <th
-                className={'text-nowrap'}
-                onClick={() => onSortBy('UserEmail')}
-                role={'button'}
-              >
-                Email
-                {sortKey === 'UserEmail' && (<span className={'ms-2'}>
-            {sortAscending ? <BsSortDown/> : <BsSortUp/>}
-          </span>)}
-              </th>
+              <td>
+                {item.UserName}
+              </td>
+              <td>
+                {item.UserEmail}
+              </td>
             </tr>
-            </thead>
-            <tbody>
-            {listItems?.map((item) =>
-              <Fragment key={item.UserID}>{item.UserID > 0 &&
-                <tr
-                  role={"button"}
-                  key={item.UserID}
-                  onClick={() => setView(item)}
-                  className={'EditableRow'}
-                >
-                  <td>
-                    {item.UserID}
-                  </td>
-                  {!siteId &&
-                    <td>
-                      {item.SiteID}
-                    </td>
-                  }
-                  <td className={'d-flex align-items-center position-relative'}>
-                    <OverlayTrigger
-                      delay={{show: 1000, hide: 500}}
-                      overlay={<Tooltip>Edit user</Tooltip>}
-                    >
-                      <BsPencil
-                        className={'EditPencil me-2 position-absolute'}
-                        style={{left: '-20px'}}
-                        onClick={(e) => {
-                          setEdit(item);
-                          e.stopPropagation();
-                        }}
-                      />
-                    </OverlayTrigger>
-                    {item.UserName}
-                  </td>
-                  <td>
-                    {item.UserEmail}
-                  </td>
-                </tr>
-              }</Fragment>
-            )}
-            </tbody>
-          </Table>
-          <Row className="mt-2">
-            <Col>
-              <Button
-                size="sm"
-                variant="primary"
-                onClick={() => setEdit({})}
-              >
-                Add User
-              </Button>
-            </Col>
-          </Row>
-          <FormEditor>
-            <UserModal
-              siteId={siteId}
-              data={edit}
-              show={edit !== null}
-              onHide={() => setEdit(null)}
-              onAdd={handleAdd}
-              onUpdate={handleUpdate}
-              onDelete={handleDelete}
-            />
-          </FormEditor>
-        </>}
-    </>}
+          }</Fragment>
+        )}
+        </tbody>
+      </Table>
+      :
+      <ListLoading/>
+    }
+    <Row className="mt-2">
+      <Col>
+        <Button
+          size="sm"
+          variant="primary"
+          onClick={() => setEdit({})}
+        >
+          Add User
+        </Button>
+      </Col>
+    </Row>
+    {edit !== null &&
+      <DetailsPanel onHide={() => setEdit(null)}>
+        <h5>{edit.UserName}</h5>
+        <FormEditor>
+          <UserFields
+            siteId={siteId}
+            data={edit}
+            onDelete={handleDelete}
+            onUpdate={handleUpdate}
+            onCancel={()=>setEdit(null)}
+          />
+        </FormEditor>
+      </DetailsPanel>
+    }
+  </div>}
   </>;
 }

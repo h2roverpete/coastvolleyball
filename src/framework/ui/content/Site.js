@@ -1,6 +1,5 @@
 import React, {createContext, lazy, Suspense, useCallback, useContext, useEffect, useState} from 'react';
 import ReactGA from 'react-ga4';
-import 'bootstrap/dist/js/bootstrap.bundle.js';
 import {Route, Routes, useLocation} from "react-router";
 import {useRestApi} from "../../api/RestApi";
 import {Alert, Spinner} from "react-bootstrap";

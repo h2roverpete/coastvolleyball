@@ -1,5 +1,6 @@
 import {BsThreeDotsVertical} from "react-icons/bs";
 import React from "react";
+import {Dropdown} from "react-bootstrap";
 
 /**
  * @typedef MenuItem
@@ -18,20 +19,20 @@ import React from "react";
 export default function EditorPanelMenu({menuItems}) {
 
   return <>{menuItems &&
-    <div className="Editor EditorPanelMenu dropdown">
-      <BsThreeDotsVertical
-        data-bs-toggle="dropdown"
-        aria-expanded="false"
-      />
-      <ul className="dropdown-menu Editor" style={{cursor: 'pointer'}}>
+    <Dropdown className="Editor EditorPanelMenu">
+      <Dropdown.Toggle as={'div'}>
+        <BsThreeDotsVertical/>
+      </Dropdown.Toggle>
+      <Dropdown.Menu>
         {menuItems.map((menuItem) =>
-          <li key={menuItem.label}>
-            <button
-              className="dropdown-item"
-              onClick={menuItem.action}>{menuItem.label}</button>
-          </li>
+          <Dropdown.Item
+            key={menuItem.label}
+            onClick={menuItem.action}
+          >
+            {menuItem.label}
+          </Dropdown.Item>
         )}
-      </ul>
-    </div>
+      </Dropdown.Menu>
+    </Dropdown>
   }</>;
 }

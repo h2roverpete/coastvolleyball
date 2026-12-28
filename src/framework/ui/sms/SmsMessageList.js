@@ -4,7 +4,6 @@ import {Resource, Permission} from "framework/auth/Permissions";
 import {Table} from "react-bootstrap";
 import {useRestApi} from "framework/api/RestApi";
 import {BsSortDown, BsSortUp} from "react-icons/bs";
-import "../css/EditableRow.css";
 
 /**
  * Display a list of SMS messages for the specified campaign.
@@ -78,22 +77,10 @@ export default function SmsMessageList({campaign, onViewMessage}) {
       hover
       responsive
       style={{
-        height: "100%",
-        overflowY: 'auto'
       }}
     >
       <thead style={{position: 'sticky', top: 0,}}>
       <tr>
-        <th
-          className={'text-nowrap'}
-          role={'button'}
-          onClick={() => onSortBy('SMSMessageID')}
-        >
-          ID
-          {sortKey === 'SMSMessageID' &&
-            <span className={'ms-2'}>{sortAscending ? <BsSortDown/> : <BsSortUp/>}</span>
-          }
-        </th>
         <th
           className={'text-nowrap'}
           role={'button'}
@@ -123,7 +110,6 @@ export default function SmsMessageList({campaign, onViewMessage}) {
           key={message.SMSMessageID}
           onClick={() => onViewMessage(message)}
         >
-          <td>{message.SMSMessageID}</td>
           <td>{message.Title}</td>
           <td>{Intl.DateTimeFormat('en-US', {
             year: 'numeric',
